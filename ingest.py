@@ -17,7 +17,7 @@ try:
 except ImportError:
     from .schemas import Signal
 
-UA = {"User-Agent": "forecaster-agent/1.0 (+https://example.com)"}
+UA = {"User-Agent": "JobForecaster-Agent/1.0 (+https://github.com/lixiaowww/JobForecaster-Agent)"}
 
 
 class Source(Protocol):
@@ -61,6 +61,7 @@ class RSSSource:
         "https://www.federalreserve.gov/feeds/press_all.xml",
         "https://feeds.bbci.co.uk/news/business/economy/rss.xml",
         "https://blog.google/technology/ai/rss/",
+        "https://gulfbusiness.com/feed/",
     ]
 
     def __init__(self, feeds: list[str] | None = None):
@@ -71,16 +72,19 @@ class RSSSource:
         sigs: list[Signal] = []
         per = max(1, limit // max(1, len(self.feeds)))
         for url in self.feeds:
-            feed = feedparser.parse(url)
-            for e in feed.entries[:per]:
-                sigs.append(Signal(
-                    source=feed.feed.get("title", "rss"),
-                    title=getattr(e, "title", "").strip(),
-                    url=getattr(e, "link", ""),
-                    summary=getattr(e, "summary", "")[:400],
-                    published=getattr(e, "published", None),
-                    kind="news",
-                ))
+            try:
+                feed = feedparser.parse(url)
+                for e in feed.entries[:per]:
+                    sigs.append(Signal(
+                        source=feed.feed.get("title", "rss"),
+                        title=getattr(e, "title", "").strip(),
+                        url=getattr(e, "link", ""),
+                        summary=getattr(e, "summary", "")[:400],
+                        published=getattr(e, "published", None),
+                        kind="news",
+                    ))
+            except Exception:
+                continue
         return sigs
 
 
@@ -94,6 +98,8 @@ class TavilySource:
             "AI labor market impact this week",
             "AI capex compute data center spending latest",
             "macroeconomic outlook AI productivity",
+            "Dubai D33 economic agenda AI workforce digital economy",
+            "UAE MOHRE labor market Emiratisation AI jobs skills",
         ]
 
     def gather(self, limit: int = 9) -> list[Signal]:
@@ -165,5 +171,35 @@ def gather_signals(sources: list[Source], max_total: int = 40) -> list[Signal]:
     return out[:max_total]
 
 
+class WorldBankUAESource:
+    """UAE (ARE) macro & labor indicators from the free World Bank Indicators API v2."""
+    name = "worldbank_uae"
+
+    def gather(self, limit: int = 5) -> list[Signal]:
+        try:
+            from services.uae_macro import fetch_world_bank_uae_macro
+
+            payload = fetch_world_bank_uae_macro(timeout=15)
+        except Exception:
+            return []
+        if not payload:
+            return []
+        sigs: list[Signal] = []
+        for code, meta in (payload.get("indicators") or {}).items():
+            prev = meta.get("prev_value")
+            prev_str = f" (prev {prev}{meta.get('unit', '')})" if prev is not None else ""
+            sigs.append(Signal(
+                source="WorldBank-UAE",
+                title=f"UAE {meta.get('label_en', code)} ({code})",
+                url="https://data.worldbank.org/country/united-arab-emirates",
+                summary=f"latest {meta.get('value')}{meta.get('unit', '')} in {meta.get('year')}{prev_str}",
+                published=meta.get("year"),
+                kind="indicator",
+            ))
+            if len(sigs) >= limit:
+                break
+        return sigs
+
+
 def default_sources() -> list[Source]:
-    return [ArxivSource(), RSSSource(), TavilySource(), FredSource()]
+    return [ArxivSource(), RSSSource(), TavilySource(), FredSource(), WorldBankUAESource()]

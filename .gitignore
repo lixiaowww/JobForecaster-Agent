@@ -43,3 +43,4 @@ CACHEDIR.TAG
 .DS_Store
 Thumbs.db
 data/jolts_cache.json
+data/uae_macro_cache.json

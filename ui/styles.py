@@ -105,3 +105,21 @@ CUSTOM_CSS = """<style>
     }
 </style>
 """
+
+RTL_CSS = """<style>
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
+        direction: rtl;
+        text-align: right;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        direction: rtl;
+    }
+    div.metric-card p, div.metric-card h4, div.metric-card h5 {
+        text-align: right;
+    }
+    code, pre, .metric-value {
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+</style>
+"""

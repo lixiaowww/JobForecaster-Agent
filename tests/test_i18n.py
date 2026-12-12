@@ -36,4 +36,11 @@ def test_industry_label_english():
 def test_all_keys_have_both_languages():
     for key, entry in i18n._STRINGS.items():
         assert entry.get("en"), key
+        assert entry.get("ar"), key
         assert entry.get("zh"), key
+
+
+def test_arabic_translations_and_default_selector():
+    assert i18n._translate("ar", "tab_autonomy")
+    assert i18n._industry_label_for("ar", "Tech")
+    assert i18n.visible_language_codes() == ("en", "ar")

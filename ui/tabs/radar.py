@@ -19,8 +19,20 @@ from ui.i18n import (
     job_category_label,
     job_description,
     job_title,
+    lang,
     t,
 )
+from services.isco_crosswalk import (
+    enrich_jobs_with_isco08,
+    lookup_isco08,
+    mohre_level_label,
+    mohre_tier_label,
+)
+from services.policy_brief import (
+    generate_policy_brief_csv,
+    generate_policy_brief_markdown,
+)
+from services.uae_macro import load_uae_macro, summarize_by_d33_sector
 
 
 def _risk_badge(imp_val: float) -> str:
@@ -117,6 +129,115 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
     else:
         # Score jobs based on scenario inputs
         scored_jobs = job_radar.compute_impact_scores(all_jobs, scenario_input)
+
+        # ── Societal Workforce Resilience Overview (Dubai D33 × UAE MOHRE) ──
+        cur_lang = lang()
+        _align = "right" if cur_lang == "ar" else "left"
+        uae_macro = load_uae_macro(refresh=False)
+        enriched_scored = enrich_jobs_with_isco08(scored_jobs)
+        d33_rows = summarize_by_d33_sector(scored_jobs, lang=cur_lang)
+        at_risk_total = sum(1 for j in enriched_scored if j.get("category") == "at_risk")
+        skilled_risk_total = sum(
+            1 for j in enriched_scored
+            if j.get("category") == "at_risk" and j.get("mohre_tier") == "skilled"
+        )
+        isco_mapped_total = sum(1 for j in enriched_scored if j.get("isco08_status") == "mapped")
+        retrains_all = [
+            min(float(tr["retrain_months"]) for tr in (j.get("transition_targets") or []) if tr.get("retrain_months") is not None)
+            for j in enriched_scored
+            if any(tr.get("retrain_months") is not None for tr in (j.get("transition_targets") or []))
+        ]
+        avg_retrain_all = f"{sum(retrains_all) / len(retrains_all):.1f}" if retrains_all else "—"
+
+        with st.expander(f"🇦🇪 {t('soc_panel_title')}", expanded=True):
+            st.caption(t("soc_panel_caption"))
+            ind_map = uae_macro.get("indicators") or {}
+            if ind_map:
+                gdp = ind_map.get("NY.GDP.MKTP.KD.ZG", {})
+                unemp = ind_map.get("SL.UEM.TOTL.ZS", {})
+                lfp = ind_map.get("SL.TLF.CACT.ZS", {})
+                srv = ind_map.get("SL.SRV.EMPL.ZS", {})
+                st.markdown(t(
+                    "soc_uae_macro_line",
+                    gdp=gdp.get("value", "—"), gdp_yr=gdp.get("year", ""),
+                    unemp=unemp.get("value", "—"), unemp_yr=unemp.get("year", ""),
+                    lfp=lfp.get("value", "—"), lfp_yr=lfp.get("year", ""),
+                    srv=srv.get("value", "—"), srv_yr=srv.get("year", ""),
+                ))
+
+            k1, k2, k3, k4 = st.columns(4)
+            with k1:
+                st.markdown(
+                    f'<div class="metric-card"><div class="metric-value">{at_risk_total}</div>'
+                    f'<div class="metric-label">{t("soc_kpi_at_risk")}</div></div>',
+                    unsafe_allow_html=True,
+                )
+            with k2:
+                st.markdown(
+                    f'<div class="metric-card"><div class="metric-value">{skilled_risk_total}</div>'
+                    f'<div class="metric-label">{t("soc_kpi_skilled_risk")}</div></div>',
+                    unsafe_allow_html=True,
+                )
+            with k3:
+                st.markdown(
+                    f'<div class="metric-card"><div class="metric-value">{avg_retrain_all}</div>'
+                    f'<div class="metric-label">{t("soc_kpi_avg_retrain")}</div></div>',
+                    unsafe_allow_html=True,
+                )
+            with k4:
+                st.markdown(
+                    f'<div class="metric-card"><div class="metric-value">{isco_mapped_total}/{len(enriched_scored)}</div>'
+                    f'<div class="metric-label">{t("soc_kpi_isco_anchored")}</div></div>',
+                    unsafe_allow_html=True,
+                )
+
+            if d33_rows:
+                df_d33 = pd.DataFrame([{
+                    "D33 Sector": r["d33_pillar"],
+                    "Avg Displacement Risk (%)": round(r["avg_displacement_risk"] * 100, 1),
+                    "Avg Impact": r["avg_impact_score"],
+                    "Roles": r["occupation_count"],
+                    "At-Risk": r["at_risk_count"],
+                } for r in d33_rows])
+                fig_d33 = px.bar(
+                    df_d33.sort_values("Avg Displacement Risk (%)", ascending=True),
+                    x="Avg Displacement Risk (%)",
+                    y="D33 Sector",
+                    orientation="h",
+                    color="Avg Displacement Risk (%)",
+                    title=t("soc_d33_chart_title"),
+                    hover_data=["Roles", "At-Risk", "Avg Impact"],
+                )
+                fig_d33.update_layout(
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    font=dict(color="#c9d1d9"),
+                    height=360,
+                    margin=dict(l=20, r=20, t=45, b=20),
+                )
+                st.plotly_chart(fig_d33, width="stretch")
+
+            dl1, dl2 = st.columns(2)
+            with dl1:
+                brief_md = generate_policy_brief_markdown(
+                    scored_jobs, scenario_input, prior, uae_macro=uae_macro, lang=cur_lang,
+                )
+                st.download_button(
+                    t("soc_export_md"),
+                    data=brief_md,
+                    file_name="dubai_uae_workforce_policy_brief.md",
+                    mime="text/markdown",
+                    key="download_policy_brief_md",
+                )
+            with dl2:
+                brief_csv = generate_policy_brief_csv(scored_jobs)
+                st.download_button(
+                    t("soc_export_csv"),
+                    data=brief_csv,
+                    file_name="dubai_uae_isco08_workforce_matrix.csv",
+                    mime="text/csv",
+                    key="download_policy_brief_csv",
+                )
         
         # Search & Filter Controls
         col_ctrl1, col_ctrl2 = st.columns([2, 1])
@@ -285,7 +406,7 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                 else:
                     cat_color, cat_label = "#55ff55", t("status_emerging")
                 st.markdown(f"""
-                <div class="metric-card" style="text-align: left; margin-bottom: 0.8rem; border-color: #333a44; background: rgba(22,27,34,0.6);">
+                <div class="metric-card" style="text-align: {_align}; margin-bottom: 0.8rem; border-color: #333a44; background: rgba(22,27,34,0.6);">
                     <div style="font-size:0.7rem;color:#8b949e !important;margin-bottom:0.3rem;">{t('radar_your_role')}</div>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <h4 style="margin: 0; font-size: 1.1rem; color: #c9d1d9 !important;">{job_title(aj)}</h4>
@@ -314,7 +435,7 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                     title = job_title(j)
                     desc = job_description(j)
                     st.markdown(f"""
-                    <div class="metric-card" style="text-align: left; margin-bottom: 0.8rem; border-color: #442222; background: rgba(30, 15, 15, 0.4);">
+                    <div class="metric-card" style="text-align: {_align}; margin-bottom: 0.8rem; border-color: #442222; background: rgba(30, 15, 15, 0.4);">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <h4 style="margin: 0; font-size: 1.1rem; color: #ff8888 !important;">{title} <span style="font-size: 0.85rem; color: #8b949e !important;">({industry_label(j["industry"])})</span>{bls_badge_html}</h4>
                             <span style="font-weight: bold; {color_style}">{rating_badge} ({imp_val:.2f})</span>
@@ -334,7 +455,7 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                             color_style = "color: #ff5555;" if imp_val < -0.3 else "color: #ffaa55;"
                             rating_badge = _risk_badge(imp_val)
                             st.markdown(f"""
-                            <div class="metric-card" style="text-align: left; margin-bottom: 0.8rem; border-color: #30363d;">
+                            <div class="metric-card" style="text-align: {_align}; margin-bottom: 0.8rem; border-color: #30363d;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <h5 style="margin: 0; color: #ff8888 !important;">{job_title(j)} ({industry_label(j["industry"])})</h5>
                                     <span style="font-weight: bold; {color_style}">{rating_badge} ({imp_val:.2f})</span>
@@ -357,7 +478,7 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                     ai_color = "#bc8cff" if is_ai else "#3fb950"
                     ai_tag_html = f'<span style="font-size:0.65rem; border:1px solid {ai_color}; color:{ai_color} !important; padding:1px 6px; border-radius:10px; margin-left:6px;">{ai_badge}</span>'
                     st.markdown(f"""
-                    <div class="metric-card" style="text-align: left; margin-bottom: 0.8rem; border-color: #224422; background: rgba(15, 30, 15, 0.4);">
+                    <div class="metric-card" style="text-align: {_align}; margin-bottom: 0.8rem; border-color: #224422; background: rgba(15, 30, 15, 0.4);">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <h4 style="margin: 0; font-size: 1.1rem; color: #88ff88 !important;">{job_title(j)} <span style="font-size: 0.85rem; color: #8b949e !important;">({industry_label(j["industry"])})</span>{ai_tag_html}</h4>
                             <span style="font-weight: bold; {color_style}">{rating_badge} ({'+' if imp_val >= 0 else ''}{imp_val:.2f})</span>
@@ -376,7 +497,7 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                             color_style = "color: #55ff55;" if imp_val > 0.5 else "color: #58a6ff;"
                             rating_badge = _opp_badge(imp_val)
                             st.markdown(f"""
-                            <div class="metric-card" style="text-align: left; margin-bottom: 0.8rem; border-color: #30363d;">
+                            <div class="metric-card" style="text-align: {_align}; margin-bottom: 0.8rem; border-color: #30363d;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <h5 style="margin: 0; color: #88ff88 !important;">{job_title(j)} ({industry_label(j["industry"])})</h5>
                                     <span style="font-weight: bold; {color_style}">{rating_badge} ({'+' if imp_val >= 0 else ''}{imp_val:.2f})</span>
@@ -426,6 +547,46 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
             with col_curr_desc:
                 st.markdown(f"**{t('radar_role_desc')}:** {job_description(current_job_obj)}")
                 st.markdown(f"**{t('radar_skill_tags')}:** " + " ".join([f"`{s}`" for s in current_job_obj["required_skills"]]))
+
+                isco_meta = lookup_isco08(current_job_obj.get("soc_code"))
+                if isco_meta["isco08_status"] == "mapped":
+                    lvl = isco_meta["mohre_skill_level"]
+                    lvl_txt = mohre_level_label(lvl, lang=cur_lang)
+                    tier_txt = mohre_tier_label(isco_meta["mohre_tier"], lang=cur_lang)
+                    st.markdown(
+                        f"**{t('soc_role_isco_lbl')}:** `ISCO-08 {isco_meta['isco08_code']}` "
+                        f"({isco_meta['isco08_title']}) · {lvl_txt} · {tier_txt}"
+                    )
+                else:
+                    st.markdown(f"**{t('soc_role_isco_lbl')}:** `{t('soc_role_unmapped')}`")
+
+                try:
+                    from services.labor_tightness import fetch_jolts, industry_tightness
+                    from services.occupation_graph import entry_competition
+
+                    tightness_by_ind = industry_tightness(fetch_jolts(allow_live=False))
+                    ind_t = tightness_by_ind.get(current_job_obj.get("industry", ""))
+                    if ind_t and ind_t.covered:
+                        st.caption(
+                            f"**{t('soc_role_tightness_lbl')}:** `{ind_t.verdict}` "
+                            f"(openings {ind_t.openings_rate:.1f}%, quits {ind_t.quits_rate:.1f}%, "
+                            f"JOLTS {ind_t.jolts_label})"
+                        )
+                    elif ind_t:
+                        st.caption(f"**{t('soc_role_tightness_lbl')}:** `{ind_t.verdict}` ({ind_t.jolts_label})")
+
+                    comp_rows = entry_competition(all_jobs, tightness=tightness_by_ind)
+                    comp = next((c for c in comp_rows if c.job_id == current_job_obj["id"]), None)
+                    if comp:
+                        if comp.verdict == "not_modelled":
+                            st.caption(f"**{t('soc_role_competition_lbl')}:** `not_modelled` ({comp.reason})")
+                        else:
+                            st.caption(
+                                f"**{t('soc_role_competition_lbl')}:** `{comp.verdict}` "
+                                f"(ratio {comp.competition_ratio:.1f} adjacent workers/opening across {comp.feeder_count} O*NET feeders)"
+                            )
+                except Exception:
+                    pass
                 
             # Transition paths derived live from skill-vector distance,
             # risk reduction and scenario demand (not a static KB list).
@@ -497,7 +658,7 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                     risk_arrow = f"{cur_risk:.0f}% → {tgt_risk:.0f}%"
                     risk_arrow_color = "#3fb950" if tgt_risk < cur_risk else "#ffaa55"
                     st.markdown(f"""
-                    <div class="metric-card" style="text-align: left; height: 100%; border-color: #30363d;">
+                    <div class="metric-card" style="text-align: {_align}; height: 100%; border-color: #30363d;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <span style="font-size: 0.75rem; background: #1f2328; padding: 2px 6px; border-radius: 4px; color: #8b949e !important;">{cat_badge} · {industry_label(tr["industry"])}</span>
                             <span style="font-size: 0.85rem; font-weight: bold; color: #58a6ff !important;">{t("lbl_match_score")}: {match_pct:.0f}%</span>

@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from services.privacy import redact_pii
+
 
 def record_search_log(
     query: str,
@@ -18,8 +20,8 @@ def record_search_log(
     sim: float | None = None,
     industry: str | None = None,
 ) -> None:
-    """Append one search event (best-effort; never raises)."""
-    q = (query or "").strip()
+    """Append one search event (best-effort; PII-redacted; never raises)."""
+    q = redact_pii(query)
     if not q:
         return
     row = {
@@ -93,10 +95,15 @@ def merge_search_logs(
     added = 0
     with dest_path.open("a", encoding="utf-8") as fh:
         for row in load_search_log_rows(src):
-            key = (row.get("ts"), str(row.get("query", "")).lower())
+            sanitized_q = redact_pii(str(row.get("query", "")))
+            if not sanitized_q:
+                continue
+            key = (row.get("ts"), sanitized_q.lower())
             if key in seen:
                 continue
             seen.add(key)
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            clean_row = dict(row)
+            clean_row["query"] = sanitized_q
+            fh.write(json.dumps(clean_row, ensure_ascii=False) + "\n")
             added += 1
     return added

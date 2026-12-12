@@ -16,10 +16,10 @@ An autonomous AI × economy forecasting loop — grounded in economic theory,
 self-calibrating via Brier scoring, and designed to be honest about the limits
 of historical extrapolation.
 
-[![CI](https://github.com/your-org/forecaster-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/forecaster-agent/actions)
+[![CI](https://github.com/lixiaowww/JobForecaster-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/lixiaowww/JobForecaster-Agent/actions)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-BUSL--1.1-green)
-![Tests](https://img.shields.io/badge/tests-276%20offline-brightgreen)
+![Tests](https://img.shields.io/badge/tests-292%20offline-brightgreen)
 
 ---
 
@@ -278,11 +278,33 @@ The forecasting prompt and evolution agent are grounded in:
 
 ---
 
+## Dubai / UAE Localization & Societal Foresight
+
+Designed for **societal workforce resilience and policy planning** (`Best Societal AI Agent` track), JobForecaster Agent combines US-calibrated occupational ground truth with UAE and Dubai policy frameworks without conflating data sources:
+
+| Layer | Standard / Source | Scope & Honest Provenance |
+|---|---|---|
+| **Occupational taxonomy** | **ILO ISCO-08** + **UAE MOHRE 9-Level Skill Tiers** (`services/isco_crosswalk.py`, `data/soc_to_isco08.json`) | Maps all 65 anchored occupations to 4-digit ISCO-08 codes and MOHRE Levels 1–5 (Skilled / Emiratisation-eligible), Levels 6–8 (Trades & Operators), and Level 9 (Elementary); 27 emerging AI roles remain explicitly `unmapped_emerging`. |
+| **Dubai sector alignment** | **Dubai Economic Agenda (D33)** & UAE AI 2031 (`data/uae_d33_sectors.json`) | Aggregates occupational exposure, displacement risk, and retraining horizons across Dubai's 13 D33 strategic sectors. |
+| **UAE macro baseline** | **World Bank Indicators API v2 / ILOSTAT (`ARE`)** (`services/uae_macro.py`, `ingest.py`) | Free, unauthenticated JSON baseline for UAE real GDP growth, unemployment, labor force participation, and services/industry employment shares (`granularity: "national_annual"`), plus GCC RSS/Tavily policy signals. |
+| **Calibration benchmarks** | **US BLS OES/JOLTS** & **O\*NET** | Provides high-frequency vacancy tightness and occupational feeder competition, explicitly labeled as `US_BLS_ONET` benchmarks. |
+| **Bilingual RTL UI & Briefs** | `ui/i18n.py`, `ui/styles.py`, `services/policy_brief.py` | English primary + **Arabic (`العربية`)** secondary interface with RTL styling, plus one-click **Policy Brief (`.md`)** and **ISCO-08 Matrix (`.csv`)** downloads. |
+
+---
+
+## Privacy, Data Protection & Governance
+
+* **PII Redaction (`services/privacy.py`):** All user-submitted search queries passed to `record_search_log()` or `merge_search_logs()` automatically strip emails, Emirates IDs, SSNs, phone numbers, and URLs, and cap query length at 120 characters before writing to `data/radar_search_log.jsonl`.
+* **Anonymized Bot Contributors (`bots/`):** Telegram and Discord user IDs are never stored in cleartext; they are converted to salted HMAC-SHA256 pseudonyms (`FORECASTER_PRIVACY_SALT`).
+* **Human-in-the-Loop Gate:** `require_review: true` ensures automated forecasts queue for human review by default. See **[docs/PRIVACY.md](docs/PRIVACY.md)** for full details.
+
+---
+
 ## Setup
 
 ```bash
-git clone https://github.com/your-org/forecaster-agent
-cd forecaster-agent
+git clone https://github.com/lixiaowww/JobForecaster-Agent.git
+cd JobForecaster-Agent
 pip install -r requirements.txt
 pip install -r requirements-dashboard.txt   # only for Streamlit dashboard
 cp .env.example .env          # GROQ_API_KEY (free) or ANTHROPIC_API_KEY
@@ -290,7 +312,7 @@ cp .env.example .env          # GROQ_API_KEY (free) or ANTHROPIC_API_KEY
 
 **Run the offline test suite first (no API key needed):**
 ```bash
-python -m pytest tests/       # 276 tests, ~26s, zero network
+python -m pytest tests/       # 292 passed (1 skipped), zero network
 ```
 
 Then run a single cycle:
@@ -361,16 +383,16 @@ python run.py once --config config.ci.yaml --mock   # local preview of CI output
 
 See **[docs/DEPLOY.md](docs/DEPLOY.md)** for setup (Pages, `GROQ_API_KEY` secret, `config.ci.yaml`).
 
-### Interactive dashboard (Hugging Face Spaces)
+### Interactive dashboard (Streamlit Community Cloud & Hugging Face Spaces)
 
-> HF 已弃用原生 Streamlit SDK（2025-04）→ 创建 Space 时选 **Docker**，仓库内已含 `Dockerfile`。
+> Primary free interactive hosting runs on **Streamlit Community Cloud** (auto-deploys from `main`, 1 GB RAM with CPU-only PyTorch and graceful embedder fallback), alongside daily static reports on **GitHub Pages**. Hugging Face Spaces deprecated its native Streamlit SDK (2025-04); use the **Docker** SDK with the included `Dockerfile` (`app_port: 8501`).
 
 ```bash
 streamlit run app.py          # local
 docker build -t jobforecaster . && docker run -p 8501:8501 jobforecaster  # optional
 ```
 
-See **[docs/HUGGINGFACE.md](docs/HUGGINGFACE.md)** — add `HF_TOKEN` (Hugging Face Write) to **GitHub Secrets** for auto-sync.
+See **[docs/HUGGINGFACE.md](docs/HUGGINGFACE.md)** — add `HF_TOKEN` (Hugging Face Write) to **GitHub Secrets** for manual workflow sync.
 
 ---
 
@@ -378,7 +400,7 @@ See **[docs/HUGGINGFACE.md](docs/HUGGINGFACE.md)** — add `HF_TOKEN` (Hugging F
 
 LLM routing is automatic in `forecast.call_llm()`:
 
-1. **`GROQ_API_KEY` set** → Groq (`llama-3.3-70b-versatile`), free tier recommended  
+1. **`GROQ_API_KEY` set** → Groq (`openai/gpt-oss-120b`), free tier recommended  
 2. **`ANTHROPIC_API_KEY` set** → uses `model` below (Claude)  
 3. **Neither** → error (or `mock_llm` / `--mock` for offline)
 
@@ -426,25 +448,33 @@ run.py                CLI: once | loop | resolve | score | approve | query-agent
 loop.py               Orchestrator: resolve → ingest → evolution → forecast → publish
 dashboard.py          Streamlit 4-tab visual analytics dashboard
 job_radar.py          Hybrid RAG retrieval + semantic embeddings + transition scoring
-ui/                        Streamlit tabs + sidebar (dashboard split)
-services/read_model.py             Read-only seam (MCP + REST)
+ui/                        Streamlit tabs + sidebar (5 tabs incl. Agent Autonomy, EN + Arabic RTL)
+services/read_model.py             Read-only seam (MCP + REST, ISCO-08 & UAE overview)
+services/isco_crosswalk.py         ILO ISCO-08 & UAE MOHRE 9-level skill tier crosswalk
+services/uae_macro.py              World Bank ARE macro baseline & Dubai D33 sectors
+services/policy_brief.py           One-click Policy Brief (.md) & ISCO-08 Matrix (.csv)
+services/privacy.py                Code-level PII redaction & salted bot ID anonymization
 services/crowd_service.py          Crowd submit + gate (Phase 2)
-services/dashboard_data.py         Dashboard data via services layer
+services/dashboard_data.py         Dashboard data & live autonomy summary via services layer
 services/job_query_agent/          Phase 9: retrieval QA loop (audit, calibrate, apply)
 services/transition_evaluator/     Phase 10: LLM-as-judge self-evolving transition KB
-data/jobs_kb.json                  ~80 occupation profiles (curated + LLM-generated)
-data/query_seed.json               115+ calibration seed queries (EN + zh)
+data/jobs_kb.json                  92 occupation profiles (65 anchored, 27 emerging)
+data/soc_to_isco08.json            SOC -> ILO ISCO-08 & UAE MOHRE skill tier mapping
+data/uae_d33_sectors.json          Dubai D33 strategic sector mapping
+data/uae_macro_seed.json           Offline World Bank / ILOSTAT ARE macro snapshot
+data/query_seed.json               115+ calibration seed queries
 data/transition_eval_cache.json    Cached LLM transition feasibility scores
-bots/                      Telegram + Discord crowd bots
+bots/                      Telegram + Discord crowd bots (HMAC-anonymized IDs)
 docs/BOTS.md               Bot setup
+docs/PRIVACY.md            Data protection, PII redaction & governance specification
 paths.py              PROJECT_ROOT (import bootstrap)
 forecast_system.md    Forecasting system prompt (economic theory grounding)
-tests/                Offline harness: 190 tests, zero network (HR-1)
+tests/                Offline harness: 292 passed (1 skipped), zero network (HR-1)
 docs/PRD.md           Product requirements (Harness invariants)
 docs/DP.md            Design proposal
 docs/MCP.md           MCP server setup (Cursor / Claude Desktop)
-mcp_server.py         Read-only MCP server (stdio, 4 tools)
-api_server.py         Read-only REST API (/v1/*, OpenAPI /docs)
+mcp_server.py         Read-only MCP server (stdio, 5 tools)
+api_server.py         Read-only REST API (/v1/*, /v1/societal/uae, OpenAPI /docs)
 docs/API.md           REST setup and endpoint reference
 ```
 

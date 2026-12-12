@@ -43,22 +43,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 5,
-        "salary_delta": 0.09
+        "target_id": "fin_risk_manager",
+        "skill_bridge": "Build proficiency in Quantitative Risk Modeling, Scenario Stress Testing to transition into Risk Management Specialist.",
+        "retrain_months": 6,
+        "salary_delta": 0.18
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
-      },
-      {
-        "target_id": "log_customs_broker",
-        "skill_bridge": "Develop proficiency in HTS Tariff Classification, Import/Export Regulations to transition into the Customs Broker role.",
+        "target_id": "fin_ai_compliance",
+        "skill_bridge": "Build proficiency in Model Explainability (XAI), Financial Regulation to transition into AI Financial Compliance Auditor.",
         "retrain_months": 8,
-        "salary_delta": 0.12
+        "salary_delta": 0.2
+      },
+      {
+        "target_id": "fin_wealth_manager",
+        "skill_bridge": "Build proficiency in Client Relationship Management, Asset Allocation to transition into Wealth Manager.",
+        "retrain_months": 9,
+        "salary_delta": 0.15
       }
     ],
     "search_aliases": [
@@ -393,20 +393,20 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
+        "target_id": "fin_risk_manager",
+        "skill_bridge": "Build proficiency in Quantitative Risk Modeling, Scenario Stress Testing to transition into Risk Management Specialist.",
         "retrain_months": 6,
-        "salary_delta": 0.1
+        "salary_delta": 0.15
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 9,
-        "salary_delta": 0.12
+        "target_id": "fin_ai_compliance",
+        "skill_bridge": "Build proficiency in Model Explainability (XAI), Financial Regulation to transition into AI Financial Compliance Auditor.",
+        "retrain_months": 8,
+        "salary_delta": 0.18
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
         "retrain_months": 9,
         "salary_delta": 0.12
       }
@@ -824,21 +824,21 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 6,
-        "salary_delta": 0.1
+        "target_id": "devops_engineer",
+        "skill_bridge": "Build proficiency in cloud_computing, containerization to transition into DevOps Engineer.",
+        "retrain_months": 9,
+        "salary_delta": 0.22
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
-      },
-      {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
+        "target_id": "tech_agent_fleet_mgr",
+        "skill_bridge": "Build proficiency in Agent Swarm Orchestration, Telemetry Logging to transition into AI Agent Fleet Manager.",
         "retrain_months": 8,
+        "salary_delta": 0.2
+      },
+      {
+        "target_id": "ux_researcher",
+        "skill_bridge": "Build proficiency in empathy, active listening to transition into UX Researcher.",
+        "retrain_months": 7,
         "salary_delta": 0.12
       }
     ],
@@ -965,22 +965,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
+        "target_id": "tech_prompt_eng",
+        "skill_bridge": "Build proficiency in Prompt Design Patterns, Vector Database Operations to transition into Prompt Engineer & LLM Specialist.",
+        "retrain_months": 6,
+        "salary_delta": 0.25
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 10,
-        "salary_delta": 0.14
+        "target_id": "tech_agent_fleet_mgr",
+        "skill_bridge": "Build proficiency in Agent Swarm Orchestration, Telemetry Logging to transition into AI Agent Fleet Manager.",
+        "retrain_months": 9,
+        "salary_delta": 0.28
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 11,
-        "salary_delta": 0.14
+        "target_id": "data_engineer",
+        "skill_bridge": "Build proficiency in Data Warehousing, ETL to transition into Data Engineer.",
+        "retrain_months": 12,
+        "salary_delta": 0.3
       }
     ]
   },
@@ -1091,22 +1091,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 4,
-        "salary_delta": 0.09
-      },
-      {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
-      },
-      {
         "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 8,
+        "skill_bridge": "Build proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into Quality Control Inspector.",
+        "retrain_months": 5,
         "salary_delta": 0.12
+      },
+      {
+        "target_id": "mfg_maintenance_tech",
+        "skill_bridge": "Build proficiency in IoT Sensor Diagnostics, Mechanical Troubleshooting to transition into Predictive Maintenance Technician.",
+        "retrain_months": 8,
+        "salary_delta": 0.18
+      },
+      {
+        "target_id": "mfg_roboticist",
+        "skill_bridge": "Build proficiency in Robot Operating System (ROS), Cobot Teach Pendant Programming to transition into Collaborative Robot (Cobot) Integrator.",
+        "retrain_months": 11,
+        "salary_delta": 0.25
       }
     ],
     "search_aliases": [
@@ -1428,22 +1428,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 5,
-        "salary_delta": 0.09
-      },
-      {
         "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 6,
+        "skill_bridge": "Build proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into Quality Control Inspector.",
+        "retrain_months": 5,
         "salary_delta": 0.1
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
+        "target_id": "mfg_maintenance_tech",
+        "skill_bridge": "Build proficiency in IoT Sensor Diagnostics, Mechanical Troubleshooting to transition into Predictive Maintenance Technician.",
         "retrain_months": 7,
-        "salary_delta": 0.11
+        "salary_delta": 0.16
+      },
+      {
+        "target_id": "mfg_roboticist",
+        "skill_bridge": "Build proficiency in Robot Operating System (ROS), Cobot Teach Pendant Programming to transition into Collaborative Robot (Cobot) Integrator.",
+        "retrain_months": 10,
+        "salary_delta": 0.22
       }
     ],
     "search_aliases": [
@@ -1629,21 +1629,21 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
+        "target_id": "hc_care_coordinator",
+        "skill_bridge": "Build proficiency in Patient Relation Management, Telehealth Platform Operations to transition into AI Healthcare Care Coordinator.",
+        "retrain_months": 6,
+        "salary_delta": 0.15
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 10,
-        "salary_delta": 0.13
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
+        "retrain_months": 9,
+        "salary_delta": 0.18
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 11,
+        "target_id": "edu_corporate_trainer",
+        "skill_bridge": "Build proficiency in Workshop Facilitation, VR Simulation Management to transition into Corporate Trainer.",
+        "retrain_months": 9,
         "salary_delta": 0.14
       }
     ],
@@ -1762,22 +1762,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 5,
-        "salary_delta": 0.1
+        "target_id": "hc_care_coordinator",
+        "skill_bridge": "Build proficiency in Patient Relation Management, Telehealth Platform Operations to transition into AI Healthcare Care Coordinator.",
+        "retrain_months": 6,
+        "salary_delta": 0.16
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 8,
-        "salary_delta": 0.12
-      },
-      {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
+        "target_id": "fin_ai_compliance",
+        "skill_bridge": "Build proficiency in Model Explainability (XAI), Financial Regulation to transition into AI Financial Compliance Auditor.",
         "retrain_months": 9,
-        "salary_delta": 0.12
+        "salary_delta": 0.2
+      },
+      {
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
+        "retrain_months": 8,
+        "salary_delta": 0.18
       }
     ],
     "soc_code": "29-2072",
@@ -1902,21 +1902,21 @@
     "transition_targets": [
       {
         "target_id": "edu_corporate_trainer",
-        "skill_bridge": "Develop proficiency in Workshop Facilitation, VR Simulation Management to transition into the Corporate Trainer role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "agr_agronomist",
-        "skill_bridge": "Develop proficiency in Soil Chemistry, Fertiliser Planning to transition into the Agronomist & Soil Scientist role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
+        "skill_bridge": "Build proficiency in Workshop Facilitation, VR Simulation Management to transition into Corporate Trainer.",
         "retrain_months": 4,
-        "salary_delta": 0.0
+        "salary_delta": 0.12
+      },
+      {
+        "target_id": "edu_ai_learning_guide",
+        "skill_bridge": "Build proficiency in Instructional System Design (ISD), Adaptive Learning Algorithms to transition into AI Learning Experience Designer.",
+        "retrain_months": 5,
+        "salary_delta": 0.18
+      },
+      {
+        "target_id": "edu_curriculum_designer",
+        "skill_bridge": "Build proficiency in Pedagogy Design, Generative Curriculum Prompts to transition into Curriculum Developer.",
+        "retrain_months": 6,
+        "salary_delta": 0.15
       }
     ],
     "search_aliases": [
@@ -2038,22 +2038,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
+        "target_id": "edu_ai_learning_guide",
+        "skill_bridge": "Build proficiency in Instructional System Design (ISD), Adaptive Learning Algorithms to transition into AI Learning Experience Designer.",
         "retrain_months": 6,
-        "salary_delta": 0.1
+        "salary_delta": 0.2
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 8,
-        "salary_delta": 0.12
+        "target_id": "edu_curriculum_designer",
+        "skill_bridge": "Build proficiency in Pedagogy Design, Generative Curriculum Prompts to transition into Curriculum Developer.",
+        "retrain_months": 7,
+        "salary_delta": 0.18
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 8,
-        "salary_delta": 0.12
+        "target_id": "edu_corporate_trainer",
+        "skill_bridge": "Build proficiency in Workshop Facilitation, VR Simulation Management to transition into Corporate Trainer.",
+        "retrain_months": 6,
+        "salary_delta": 0.16
       }
     ]
   },
@@ -2234,22 +2234,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 5,
-        "salary_delta": 0.09
-      },
-      {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
         "retrain_months": 6,
-        "salary_delta": 0.1
+        "salary_delta": 0.16
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
+        "target_id": "legal_ai_forensics",
+        "skill_bridge": "Build proficiency in Copyright Law & Fair Use, Model Provenance Tracking to transition into AI Legal Forensics Specialist.",
+        "retrain_months": 8,
+        "salary_delta": 0.22
+      },
+      {
+        "target_id": "fin_ai_compliance",
+        "skill_bridge": "Build proficiency in Model Explainability (XAI), Financial Regulation to transition into AI Financial Compliance Auditor.",
+        "retrain_months": 9,
+        "salary_delta": 0.2
       }
     ],
     "search_aliases": [
@@ -2372,22 +2372,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
         "retrain_months": 5,
-        "salary_delta": 0.1
+        "salary_delta": 0.15
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
+        "target_id": "legal_ai_forensics",
+        "skill_bridge": "Build proficiency in Copyright Law & Fair Use, Model Provenance Tracking to transition into AI Legal Forensics Specialist.",
         "retrain_months": 8,
-        "salary_delta": 0.11
+        "salary_delta": 0.22
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 8,
-        "salary_delta": 0.12
+        "target_id": "fin_risk_manager",
+        "skill_bridge": "Build proficiency in Quantitative Risk Modeling, Scenario Stress Testing to transition into Risk Management Specialist.",
+        "retrain_months": 9,
+        "salary_delta": 0.18
       }
     ]
   },
@@ -2564,21 +2564,21 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 6,
-        "salary_delta": 0.1
+        "target_id": "log_supply_chain_analyst",
+        "skill_bridge": "Build proficiency in Demand Forecasting Models, Logistics Bottleneck Diagnostics to transition into Supply Chain Analyst.",
+        "retrain_months": 10,
+        "salary_delta": 0.22
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 10,
-        "salary_delta": 0.13
+        "target_id": "mfg_maintenance_tech",
+        "skill_bridge": "Build proficiency in IoT Sensor Diagnostics, Mechanical Troubleshooting to transition into Predictive Maintenance Technician.",
+        "retrain_months": 8,
+        "salary_delta": 0.18
       },
       {
         "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 10,
+        "skill_bridge": "Build proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into Quality Control Inspector.",
+        "retrain_months": 6,
         "salary_delta": 0.14
       }
     ],
@@ -2634,22 +2634,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 5,
-        "salary_delta": 0.09
-      },
-      {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 5,
-        "salary_delta": 0.09
-      },
-      {
         "target_id": "log_customs_broker",
-        "skill_bridge": "Develop proficiency in HTS Tariff Classification, Import/Export Regulations to transition into the Customs Broker role.",
-        "retrain_months": 7,
-        "salary_delta": 0.11
+        "skill_bridge": "Build proficiency in HTS Tariff Classification, Import/Export Regulations to transition into Customs Broker.",
+        "retrain_months": 5,
+        "salary_delta": 0.12
+      },
+      {
+        "target_id": "log_supply_chain_analyst",
+        "skill_bridge": "Build proficiency in Demand Forecasting Models, Logistics Bottleneck Diagnostics to transition into Supply Chain Analyst.",
+        "retrain_months": 6,
+        "salary_delta": 0.16
+      },
+      {
+        "target_id": "log_autonomous_fleet_mgr",
+        "skill_bridge": "Build proficiency in Drone Mission Control Software, LiDAR Diagnostics to transition into Autonomous Fleet Coordinator.",
+        "retrain_months": 8,
+        "salary_delta": 0.22
       }
     ],
     "search_aliases": [
@@ -2834,22 +2834,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 4,
-        "salary_delta": 0.09
-      },
-      {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
+        "target_id": "log_autonomous_fleet_mgr",
+        "skill_bridge": "Build proficiency in Drone Mission Control Software, LiDAR Diagnostics to transition into Autonomous Fleet Coordinator.",
         "retrain_months": 7,
-        "salary_delta": 0.11
+        "salary_delta": 0.18
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 9,
-        "salary_delta": 0.12
+        "target_id": "log_customs_broker",
+        "skill_bridge": "Build proficiency in HTS Tariff Classification, Import/Export Regulations to transition into Customs Broker.",
+        "retrain_months": 7,
+        "salary_delta": 0.14
+      },
+      {
+        "target_id": "mfg_maintenance_tech",
+        "skill_bridge": "Build proficiency in IoT Sensor Diagnostics, Mechanical Troubleshooting to transition into Predictive Maintenance Technician.",
+        "retrain_months": 8,
+        "salary_delta": 0.16
       }
     ],
     "search_aliases": [
@@ -2961,22 +2961,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_agronomist",
-        "skill_bridge": "Develop proficiency in Soil Chemistry, Fertiliser Planning to transition into the Agronomist & Soil Scientist role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "con_site_foreman",
-        "skill_bridge": "Develop proficiency in Trade Sequencing, OSHA Safety Compliance to transition into the Construction Site Foreman role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
         "target_id": "ret_buyer_merchandiser",
-        "skill_bridge": "Develop proficiency in Trend Forecasting, Vendor Negotiation to transition into the Retail Buyer & Merchandiser role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
+        "skill_bridge": "Build proficiency in Trend Forecasting, Vendor Negotiation to transition into Retail Buyer & Merchandiser.",
+        "retrain_months": 4,
+        "salary_delta": 0.1
+      },
+      {
+        "target_id": "log_supply_chain_analyst",
+        "skill_bridge": "Build proficiency in Demand Forecasting Models, Logistics Bottleneck Diagnostics to transition into Supply Chain Analyst.",
+        "retrain_months": 6,
+        "salary_delta": 0.15
+      },
+      {
+        "target_id": "marketing_manager",
+        "skill_bridge": "Build proficiency in marketing strategy, data analysis to transition into Marketing Manager.",
+        "retrain_months": 6,
+        "salary_delta": 0.16
       }
     ],
     "emergence_year": null,
@@ -3028,22 +3028,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_agronomist",
-        "skill_bridge": "Develop proficiency in Soil Chemistry, Fertiliser Planning to transition into the Agronomist & Soil Scientist role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
         "target_id": "ret_store_manager",
-        "skill_bridge": "Develop proficiency in Team Leadership, Inventory Management to transition into the Retail Store Manager role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
+        "skill_bridge": "Build proficiency in Team Leadership, Inventory Management to transition into Retail Store Manager.",
+        "retrain_months": 4,
+        "salary_delta": 0.08
       },
       {
-        "target_id": "con_green_building_certifier",
-        "skill_bridge": "Develop proficiency in LEED / BREEAM Standards, Energy Modelling (EnergyPlus) to transition into the Green Building Certifier (LEED/BREEAM) role.",
-        "retrain_months": 3,
-        "salary_delta": 0.18
+        "target_id": "log_sustainability_planner",
+        "skill_bridge": "Build proficiency in Carbon Emissions Auditing, Multi-Modal Freight Coordination to transition into Green Logistics Planner.",
+        "retrain_months": 6,
+        "salary_delta": 0.14
+      },
+      {
+        "target_id": "marketing_manager",
+        "skill_bridge": "Build proficiency in marketing strategy, data analysis to transition into Marketing Manager.",
+        "retrain_months": 5,
+        "salary_delta": 0.12
       }
     ],
     "emergence_year": null,
@@ -3095,22 +3095,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 6,
-        "salary_delta": 0.1
+        "target_id": "ret_personal_stylist",
+        "skill_bridge": "Build proficiency in Fashion Trend Knowledge, Client Psychology to transition into Personal Shopper & Stylist.",
+        "retrain_months": 5,
+        "salary_delta": 0.14
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
+        "target_id": "ret_store_manager",
+        "skill_bridge": "Build proficiency in Team Leadership, Inventory Management to transition into Retail Store Manager.",
         "retrain_months": 9,
-        "salary_delta": 0.13
+        "salary_delta": 0.22
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
-        "retrain_months": 10,
-        "salary_delta": 0.13
+        "target_id": "hos_travel_experience_designer",
+        "skill_bridge": "Build proficiency in Destination Knowledge Networks, High-Net-Worth Client Management to transition into Experiential Travel Designer.",
+        "retrain_months": 7,
+        "salary_delta": 0.16
       }
     ],
     "emergence_year": null,
@@ -3229,22 +3229,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 5,
-        "salary_delta": 0.0
+        "target_id": "agr_agronomist",
+        "skill_bridge": "Build proficiency in Soil Chemistry, Fertiliser Planning to transition into Agronomist & Soil Scientist.",
+        "retrain_months": 9,
+        "salary_delta": 0.18
       },
       {
-        "target_id": "ret_store_manager",
-        "skill_bridge": "Develop proficiency in Team Leadership, Inventory Management to transition into the Retail Store Manager role.",
-        "retrain_months": 6,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "log_customs_broker",
-        "skill_bridge": "Develop proficiency in HTS Tariff Classification, Import/Export Regulations to transition into the Customs Broker role.",
+        "target_id": "agr_regenerative_specialist",
+        "skill_bridge": "Build proficiency in Carbon Sequestration Methods, Biodiversity Assessment to transition into Regenerative Agriculture Specialist.",
         "retrain_months": 7,
-        "salary_delta": 0.0
+        "salary_delta": 0.16
+      },
+      {
+        "target_id": "log_sustainability_planner",
+        "skill_bridge": "Build proficiency in Carbon Emissions Auditing, Multi-Modal Freight Coordination to transition into Green Logistics Planner.",
+        "retrain_months": 8,
+        "salary_delta": 0.14
       }
     ],
     "emergence_year": null,
@@ -3486,22 +3486,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "hos_chef",
-        "skill_bridge": "Develop proficiency in Menu Engineering, Kitchen Team Leadership to transition into the Executive Chef role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
         "target_id": "con_site_foreman",
-        "skill_bridge": "Develop proficiency in Trade Sequencing, OSHA Safety Compliance to transition into the Construction Site Foreman role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
+        "skill_bridge": "Build proficiency in Trade Sequencing, OSHA Safety Compliance to transition into Construction Site Foreman.",
+        "retrain_months": 5,
+        "salary_delta": 0.14
+      },
+      {
+        "target_id": "con_green_building_certifier",
+        "skill_bridge": "Build proficiency in LEED / BREEAM Standards, Energy Modelling (EnergyPlus) to transition into Green Building Certifier (LEED/BREEAM).",
+        "retrain_months": 6,
+        "salary_delta": 0.18
+      },
+      {
+        "target_id": "mfg_maintenance_tech",
+        "skill_bridge": "Build proficiency in IoT Sensor Diagnostics, Mechanical Troubleshooting to transition into Predictive Maintenance Technician.",
+        "retrain_months": 5,
+        "salary_delta": 0.1
       }
     ],
     "emergence_year": null,
@@ -3884,22 +3884,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "med_journalist",
-        "skill_bridge": "Develop proficiency in Source Cultivation, FOIA Requests to transition into the Investigative Journalist role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "med_film_director",
-        "skill_bridge": "Develop proficiency in Screenplay Analysis, Actor Direction to transition into the Film & TV Director role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
-      },
-      {
-        "target_id": "agr_agronomist",
-        "skill_bridge": "Develop proficiency in Soil Chemistry, Fertiliser Planning to transition into the Agronomist & Soil Scientist role.",
+        "target_id": "gov_climate_policy_officer",
+        "skill_bridge": "Build proficiency in Carbon Market Regulation (ETS), Climate Economics to transition into Climate Policy & Carbon Markets Officer.",
         "retrain_months": 4,
-        "salary_delta": 0.0
+        "salary_delta": 0.1
+      },
+      {
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
+        "retrain_months": 5,
+        "salary_delta": 0.12
+      },
+      {
+        "target_id": "med_journalist",
+        "skill_bridge": "Build proficiency in Source Cultivation, FOIA Requests to transition into Investigative Journalist.",
+        "retrain_months": 6,
+        "salary_delta": 0.05
       }
     ],
     "emergence_year": null,
@@ -3951,22 +3951,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "agr_farmer",
-        "skill_bridge": "Develop proficiency in Soil Science, Crop Rotation Planning to transition into the Mixed Arable Farmer role.",
-        "retrain_months": 4,
-        "salary_delta": 0.09
+        "target_id": "fin_ai_compliance",
+        "skill_bridge": "Build proficiency in Model Explainability (XAI), Financial Regulation to transition into AI Financial Compliance Auditor.",
+        "retrain_months": 6,
+        "salary_delta": 0.18
       },
       {
-        "target_id": "mfg_quality_inspector",
-        "skill_bridge": "Develop proficiency in Defect Taxonomy, Computer Vision Inspection Systems to transition into the Quality Control Inspector role.",
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
         "retrain_months": 5,
-        "salary_delta": 0.09
+        "salary_delta": 0.14
       },
       {
-        "target_id": "mfg_industrial_welder",
-        "skill_bridge": "Develop proficiency in MIG/TIG/Stick Welding, Blueprint Interpretation to transition into the Certified Industrial Welder role.",
-        "retrain_months": 5,
-        "salary_delta": 0.09
+        "target_id": "fin_risk_manager",
+        "skill_bridge": "Build proficiency in Quantitative Risk Modeling, Scenario Stress Testing to transition into Risk Management Specialist.",
+        "retrain_months": 7,
+        "salary_delta": 0.16
       }
     ],
     "emergence_year": null,
@@ -4562,22 +4562,22 @@
     ],
     "transition_targets": [
       {
-        "target_id": "con_site_foreman",
-        "skill_bridge": "Develop proficiency in Trade Sequencing, OSHA Safety Compliance to transition into the Construction Site Foreman role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
+        "target_id": "log_supply_chain_analyst",
+        "skill_bridge": "Build proficiency in Demand Forecasting Models, Logistics Bottleneck Diagnostics to transition into Supply Chain Analyst.",
+        "retrain_months": 5,
+        "salary_delta": 0.12
       },
       {
-        "target_id": "agr_agronomist",
-        "skill_bridge": "Develop proficiency in Soil Chemistry, Fertiliser Planning to transition into the Agronomist & Soil Scientist role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
+        "target_id": "log_sustainability_planner",
+        "skill_bridge": "Build proficiency in Carbon Emissions Auditing, Multi-Modal Freight Coordination to transition into Green Logistics Planner.",
+        "retrain_months": 5,
+        "salary_delta": 0.14
       },
       {
-        "target_id": "med_journalist",
-        "skill_bridge": "Develop proficiency in Source Cultivation, FOIA Requests to transition into the Investigative Journalist role.",
-        "retrain_months": 3,
-        "salary_delta": 0.0
+        "target_id": "legal_compliance_officer",
+        "skill_bridge": "Build proficiency in Regulatory Mapping, Compliance Software Auditing to transition into Corporate Compliance Officer.",
+        "retrain_months": 6,
+        "salary_delta": 0.15
       }
     ],
     "emergence_year": null,

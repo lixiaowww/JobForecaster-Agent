@@ -14,6 +14,7 @@ from services.config_loader import load_config
 from services.read_model import (
     get_ood_assessment,
     get_scoreboard,
+    get_uae_societal_overview,
     list_open_predictions,
     search_jobs,
 )
@@ -55,6 +56,10 @@ def _slim_job(job: dict) -> dict:
         "title": job.get("title"),
         "title_zh": job.get("title_zh"),
         "industry": job.get("industry"),
+        "d33_pillar": job.get("d33_pillar"),
+        "isco08_code": job.get("isco08_code"),
+        "mohre_skill_level": job.get("mohre_skill_level"),
+        "mohre_tier": job.get("mohre_tier"),
         "category": job.get("category"),
         "impact_score": job.get("impact_score"),
         "hybrid_score": job.get("hybrid_score"),
@@ -157,3 +162,24 @@ def handle_list_open_predictions(limit: int = 20) -> dict:
             "Not financial or economic advice."
         ),
     }
+
+
+def handle_get_uae_societal_overview(
+    scenario_json: Optional[str] = None,
+    *,
+    scenario: Optional[dict[str, Any]] = None,
+    lang: str = "en",
+) -> dict:
+    cfg = load_config()
+    jr = cfg.get("job_radar", {})
+    merged = merge_scenario_overrides(scenario) if scenario is not None else parse_scenario_json(scenario_json)
+    kb_path = jr.get("kb_path", "data/jobs_kb.json")
+    if not str(kb_path).startswith("/"):
+        from paths import PROJECT_ROOT
+        kb_path = str(PROJECT_ROOT / kb_path)
+    out = get_uae_societal_overview(merged, kb_path=kb_path, lang=lang)
+    out["disclaimer"] = (
+        "Scenario projections and US BLS/O*NET calibration benchmarks are combined with "
+        "ILO ISCO-08 / UAE MOHRE classifications and World Bank ARE macro data. Not official government policy."
+    )
+    return out

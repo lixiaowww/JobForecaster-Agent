@@ -160,8 +160,13 @@ class SentenceEmbedder:
                 miss_idx.append(i)
                 miss_txt.append(t)
         if miss_txt:
-            model = self._model()
-            vecs = model.encode(miss_txt, normalize_embeddings=True).tolist()
+            global _EMBEDDER_FALLBACK_REASON
+            try:
+                model = self._model()
+                vecs = model.encode(miss_txt, normalize_embeddings=True).tolist()
+            except (ImportError, MemoryError, OSError, RuntimeError) as exc:
+                _EMBEDDER_FALLBACK_REASON = str(exc)
+                return _default_embedder().embed(texts)
             for i, (idx, text) in enumerate(zip(miss_idx, miss_txt)):
                 key = hashlib.md5(text.encode()).hexdigest()
                 _ST_CACHE[key] = vecs[i]
@@ -181,7 +186,8 @@ def embedder_fallback_reason() -> str | None:
 def resolve_embedder(search_cfg: dict | None = None) -> Any:
     """Return the configured embedder: ``sentence_transformers`` or ``hashing``."""
     global _SENTENCE_EMBEDDER, _EMBEDDER_FALLBACK_REASON
-    name = (search_cfg or {}).get("embedder", "hashing")
+    env_override = os.environ.get("JOB_RADAR_EMBEDDER", "").strip()
+    name = env_override or (search_cfg or {}).get("embedder", "hashing")
     if name != "sentence_transformers":
         _EMBEDDER_FALLBACK_REASON = None
         return _default_embedder()

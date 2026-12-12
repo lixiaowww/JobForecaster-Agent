@@ -21,16 +21,18 @@ if _root not in sys.path:
 sys.path = [p for p in sys.path if p != "/home/sean"]
 
 from services.config_loader import load_config
-from services.dashboard_data import build_evolution_prior
+from services.dashboard_data import build_evolution_prior, get_autonomy_summary
 from services.dashboard_seed import ensure_demo_registry
 from ui.i18n import init_language, lang, t
 from ui.sidebar import render_sidebar
-from ui.styles import CUSTOM_CSS
-from ui.tabs import accuracy, benchmarks, guard, radar
+from ui.styles import CUSTOM_CSS, RTL_CSS
+from ui.tabs import accuracy, autonomy, benchmarks, guard, radar
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 init_language()
+if lang() == "ar":
+    st.markdown(RTL_CSS, unsafe_allow_html=True)
 
 
 def _space_bootstrap_iters() -> int | None:
@@ -66,6 +68,15 @@ def _render_main() -> None:
     </div>
     """, unsafe_allow_html=True)
 
+    auto_sb = get_autonomy_summary()
+    gate_badge = t("proof_guardrail_on") if auto_sb["require_review"] else t("proof_guardrail_off")
+    st.caption(
+        f"🤖 **{t('proof_live_preds')}:** `{auto_sb['live_predictions_count']}` · "
+        f"**{t('proof_latest_cycle')}:** `{auto_sb['latest_live_date']}` · "
+        f"**{t('proof_isco_coverage')}:** `{auto_sb['isco_mapped_roles']}/{auto_sb['kb_total_roles']}` · "
+        f"**{t('proof_guardrail')}:** `{gate_badge}`"
+    )
+
     @st.cache_resource(show_spinner=False)
     def get_cached_prior(scenario: dict, _lang: str, n_boot: int):
         del _lang
@@ -89,11 +100,12 @@ def _render_main() -> None:
                 st.session_state["_welcome_dismissed"] = True
                 st.rerun()
 
-    tab_radar, tab_accuracy, tab_benchmarks, tab_guard = st.tabs([
+    tab_radar, tab_accuracy, tab_benchmarks, tab_guard, tab_autonomy = st.tabs([
         f"🎯 {t('tab_radar')}",
         f"📈 {t('tab_accuracy')}",
         f"🧬 {t('tab_benchmarks')}",
         f"🛡️ {t('tab_guard')}",
+        f"🤖 {t('tab_autonomy')}",
     ])
 
     with tab_radar:
@@ -104,6 +116,8 @@ def _render_main() -> None:
         benchmarks.render(scenario_input, prior, job_radar_cfg)
     with tab_guard:
         guard.render(scenario_input, prior, job_radar_cfg)
+    with tab_autonomy:
+        autonomy.render(scenario_input, prior, job_radar_cfg)
 
 
 try:

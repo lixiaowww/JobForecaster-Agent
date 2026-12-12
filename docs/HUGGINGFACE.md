@@ -1,189 +1,93 @@
-# Hugging Face Spaces 部署指南
+# Interactive Dashboard Deployment Guide (Streamlit Cloud & Hugging Face Spaces)
 
-把 **Streamlit 交互 Dashboard** 部署到 [Hugging Face Spaces](https://huggingface.co/spaces) 免费档。
+Deploy the **JobForecaster Agent** interactive Streamlit dashboard (`dashboard.py` / `app.py`) using free hosting.
 
-> **重要（2025 年起）**：Hugging Face **已移除原生 Streamlit SDK**（[changelog 2025-04-30](https://huggingface.co/docs/hub/spaces-changelog)）。  
-> 创建 Space 时请选择 **Docker**，不要找 Streamlit 选项。
+> **Important:** Hugging Face deprecated its native Streamlit SDK on 2025-04-30 ([Spaces changelog](https://huggingface.co/docs/hub/spaces-changelog)) and requires a PRO plan to create/update Docker Spaces on `cpu-basic`. Primary free interactive hosting runs on **Streamlit Community Cloud** (auto-deploying directly from `main`), while this repository retains full **Docker HF Space** compatibility via `Dockerfile` (`app_port: 8501`).
 
-| 服务 | 内容 |
-|------|------|
-| [GitHub Pages](https://lixiaowww.github.io/JobForecaster-Agent/) | 静态每日预测报告 |
-| **HF Spaces** | 交互 Streamlit（Job Radar 等） |
-
----
-
-## 第一步：创建 Space（选 Docker）
-
-1. 打开 [huggingface.co/new-space](https://huggingface.co/new-space)
-2. 填写：
-
-| 字段 | 选择 |
-|------|------|
-| Space name | `JobForecaster-Agent` |
-| **SDK** | **Docker** ← 不是 Streamlit |
-| Hardware | **CPU basic**（免费） |
-| License | 与仓库一致 |
-
-3. 点 **Create Space**
+| Surface | Role |
+|---|---|
+| [GitHub Pages](https://lixiaowww.github.io/JobForecaster-Agent/) | Daily automated forecast reports & static feed |
+| **Streamlit Community Cloud** | Primary free interactive dashboard (auto-deploys from `main`) |
+| **Hugging Face Spaces (Docker)** | Optional containerized mirror (`Dockerfile`, port `8501`) |
 
 ---
 
-## 第二步：GitHub Actions 自动同步（推荐）
+## Option A: Streamlit Community Cloud (Primary Free Hosting)
 
-每次 `git push origin main` 后，自动把代码同步到 HF Space。
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
+2. Select repository `lixiaowww/JobForecaster-Agent`, branch `main`, main file `dashboard.py`.
+3. Add optional `GROQ_API_KEY` in App Settings → Secrets (without it, all offline analytics, Policy Briefs, ISCO-08/MOHRE views, and cached semantic search work normally; only live unknown-title LLM generation is disabled).
+4. `requirements.txt` pins the CPU-only PyTorch wheel first so memory stays within the 1 GB Community Cloud limit, and `job_radar.py` gracefully falls back to offline hashing embeddings if memory pressure occurs.
 
-### 1. 在 Hugging Face 创建 Write Token
+---
 
-| 步骤 | 位置 |
-|------|------|
-| 平台 | **[huggingface.co](https://huggingface.co)**（不是 GitHub） |
-| 路径 | 头像 → **Settings** → **Access Tokens** → **Create new token** |
-| 权限 | **Write** |
-| 复制 | 生成后立刻保存（只显示一次） |
+## Option B: Hugging Face Spaces (Docker SDK)
 
-### 2. 在 GitHub 添加 Secret
+### 1. Create a Docker Space
 
-| 步骤 | 位置 |
-|------|------|
-| 平台 | **[GitHub](https://github.com)** 仓库 `lixiaowww/JobForecaster-Agent` |
-| 路径 | **Settings** → **Secrets and variables** → **Actions** → **New repository secret** |
-| Name | `HF_TOKEN`（必须完全一致） |
-| Value | 粘贴上一步的 **Hugging Face Write token** |
+1. Open [huggingface.co/new-space](https://huggingface.co/new-space).
+2. Configure:
+   - **Space name:** `JobForecaster-Agent`
+   - **SDK:** `Docker` (not Streamlit)
+   - **Hardware:** `CPU basic` (or upgraded tier if required)
+   - **Port:** `8501`
 
-### 3. 触发同步
+### 2. GitHub Actions Manual Sync (`.github/workflows/sync-hf-space.yml`)
 
-```bash
-git push origin main
-```
-
-或 GitHub → **Actions** → **Sync to Hugging Face Space** → **Run workflow**
-
-Workflow：`.github/workflows/sync-hf-space.yml`（使用官方 `huggingface/hub-sync` 上传，含 `README.md` 顶部 YAML）
-
-目标 Space：`https://huggingface.co/spaces/lixiaowww/JobForecaster-Agent`
-
-> 若 Space 报 `Missing configuration in README`，说明 HF 上 README 还是旧版；确认 `HF_TOKEN` 已设且 workflow 成功跑完。
-
-### 方式 B：本地手动 push（备用）
+1. Create a **Write** access token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
+2. Add it to GitHub repo `lixiaowww/JobForecaster-Agent` → **Settings → Secrets and variables → Actions** as `HF_TOKEN`.
+3. Trigger manually via **Actions → Sync to Hugging Face Space → Run workflow**, or push from a local CLI:
 
 ```bash
-huggingface-cli login   # 粘贴 Hugging Face Write token
+huggingface-cli login
 git remote add hf https://huggingface.co/spaces/lixiaowww/JobForecaster-Agent
 git push hf main --force
 ```
 
----
+### 3. Repository Files for Docker Spaces
 
-## 仓库里已准备好的文件
-
-| 文件 | 作用 |
-|------|------|
-| `Dockerfile` | Streamlit + 依赖，`EXPOSE 8501` |
-| `app.py` | 入口（`import dashboard`） |
-| `.dockerignore` | 排除 `venv/`、`.env` 等 |
-| `requirements.txt` | 含 Streamlit 依赖 |
-
-`README.md` 顶部 **无需** YAML（选 Docker SDK 创建即可）。  
-若 HF 要求 metadata，把 `deploy/huggingface/SPACE_README.md` 的 YAML 块合并进 Space 的 README。
+| File | Purpose |
+|---|---|
+| `Dockerfile` | Python 3.12 + CPU PyTorch + pre-cached MiniLM weights + Streamlit on port `8501` |
+| `app.py` | Local `streamlit run app.py` compatibility wrapper (`import dashboard`) |
+| `.dockerignore` | Excludes `.venv/`, `.env`, caches |
+| `requirements.txt` | Core + `-r requirements-dashboard.txt` |
 
 ---
 
-## 第三步：HF Space Secrets（可选，LLM 用）
+## Secrets Reference
 
-| 平台 | 路径 | Name | 来源 |
-|------|------|------|------|
-| **Hugging Face** Space | Space → **Settings** → **Repository secrets** | `GROQ_API_KEY` | [console.groq.com](https://console.groq.com) |
-
-无 key 时 Radar / BLS / 情景滑块仍可用。
-
----
-
-## Token 对照表（别混）
-
-| Secret 名 | 在哪创建 | 填在哪 | 用途 |
-|-----------|----------|--------|------|
-| `HF_TOKEN` | **Hugging Face** Access Tokens | **GitHub** → Secrets → Actions | Actions 同步代码到 HF |
-| `GROQ_API_KEY` | **Groq** Console | **HF Space** Secrets（或 GitHub Secrets 给日更） | LLM |
-| GitHub PAT | **GitHub** | 本地 `git push origin` | 推 GitHub，与 HF 无关 |
+| Secret | Where Created | Where Configured | Purpose |
+|---|---|---|---|
+| `HF_TOKEN` | Hugging Face Settings | GitHub Actions Secrets | Sync code to HF Space |
+| `GROQ_API_KEY` | [console.groq.com](https://console.groq.com) | Streamlit Cloud / HF Space / GitHub Secrets | Live LLM forecasting & unknown-role expansion (`openai/gpt-oss-120b`) |
 
 ---
 
-## 构建成功标志
-
-- Logs 出现 `You can now view your Streamlit app`
-- 健康检查：`/_stcore/health` 通过
-- 访问：`https://huggingface.co/spaces/<用户名>/JobForecaster-Agent`
-
-首次或休眠唤醒后可能等 1–3 分钟。
-
----
-
-## 常见问题
-
-### 创建页没有 Streamlit？
-
-正常。请选 **Docker**，本项目已提供 `Dockerfile`（[官方说明](https://huggingface.co/docs/hub/spaces-sdks-docker)）。
-
-### 黑屏 / 蓝屏（Running 但内容区全黑）
-
-多为 **Streamlit 在 HF iframe 里未关闭 XSRF/CORS**，前端 JS 无法加载（与 Groq key 无关）。
-
-已在本仓库 `Dockerfile` 中通过启动参数修复。请 `git push origin main` 触发重建，或 Actions → **Sync to Hugging Face Space**。
-
-本地自检：浏览器 DevTools → **Network**，若大量 `*.js` / `*.css` 为 404，即为此问题。
-
-### 503 / Preparing Space 一直转
-
-检查三处端口一致为 **8501**：
-
-- `Dockerfile` → `EXPOSE 8501` 与 `ENTRYPOINT ... --server.port=8501`
-- Space README YAML（若有）→ `app_port: 8501`
-- 不要用 `app_port: 7860`（那是 Gradio 默认）
-
-### 构建失败 ModuleNotFoundError
-
-确认 `main` 分支已 push 最新 `requirements.txt`（含 `-r requirements-dashboard.txt`）。
-
-### Accuracy 页为空
-
-Space 无 `forecaster.db`（未入库）。预测历史见 GitHub Pages；HF 主要用于 **Job Radar**。
-
----
-
-## 本地对比
+## Local Preview & Verification
 
 ```bash
-# 本地 Streamlit（与 HF 相同 UI）
+# Local Streamlit (identical UI)
 streamlit run app.py
 
-# 本地模拟 Docker 构建（可选）
+# Local Docker verification (optional)
 docker build -t jobforecaster .
 docker run -p 8501:8501 jobforecaster
 ```
 
----
+### Search Log Telemetry Ingestion (Query Agent)
 
-## 推送更新
-
-```bash
-git push origin main   # 若 Space 已连 GitHub，会自动重建
-```
-
-### Job Radar 搜索日志（Query Agent P2）
-
-Radar 每次搜索会追加一行到 `data/radar_search_log.jsonl`（查询词、tier、最佳匹配 id）。
-
-- **本地 / GitHub**：日更 workflow 会 commit 该文件；`query-agent run` 按搜索频率优先发现 KB 缺口。
-- **HF Space**：容器内日志在重建后会丢失。定期从 Space 文件系统复制 JSONL，在仓库执行：
+Radar searches append anonymized, PII-redacted telemetry (`services/privacy.py:redact_pii`) to `data/radar_search_log.jsonl`. To merge exported logs back into the repository:
 
 ```bash
 python run.py query-agent ingest-logs /path/to/export.jsonl
-git add data/radar_search_log.jsonl && git commit -m "chore: merge HF search log"
+git add data/radar_search_log.jsonl && git commit -m "chore: merge redacted search log"
 ```
 
 ---
 
-## 相关
+## Related Documentation
 
-- [docs/DEPLOY.md](DEPLOY.md) — GitHub Pages
-- [Docker Spaces 文档](https://huggingface.co/docs/hub/spaces-sdks-docker)
+- [docs/DEPLOY.md](DEPLOY.md) — GitHub Pages daily automation
+- [docs/PRIVACY.md](PRIVACY.md) — PII redaction & governance controls
+- [Docker Spaces Documentation](https://huggingface.co/docs/hub/spaces-sdks-docker)

@@ -8,7 +8,7 @@ fileWatcherType = "none"
 baseUrlPath = ""
 
 [client]
-showErrorDetails = true
+showErrorDetails = false
 
 [browser]
 gatherUsageStats = false

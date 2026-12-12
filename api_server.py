@@ -35,6 +35,7 @@ from services.mcp_handlers import (
     INDUSTRIES,
     handle_get_calibration_scoreboard,
     handle_get_ood_assessment,
+    handle_get_uae_societal_overview,
     handle_list_open_predictions,
     handle_search_jobs,
 )
@@ -153,6 +154,19 @@ def list_predictions(
     limit: int = Query(20, ge=1, le=100),
 ) -> dict[str, Any]:
     return handle_list_open_predictions(limit=limit)
+
+
+@app.get("/v1/societal/uae")
+def get_uae_societal(
+    _auth: AuthDep,
+    _limit: LimitDep,
+    scenario_json: Optional[str] = None,
+    lang: str = Query("en", pattern="^(en|ar)$"),
+) -> dict[str, Any]:
+    try:
+        return handle_get_uae_societal_overview(scenario_json=scenario_json, lang=lang)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @app.get("/v1/predictions/{target_id}/contribute")

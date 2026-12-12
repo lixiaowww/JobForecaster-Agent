@@ -85,6 +85,24 @@ class FakeStreamlit(types.ModuleType):
     def button(self, *a, **k):
         return False  # never "clicked" in tests
 
+    def download_button(self, *a, **k):
+        return False
+
+    def dataframe(self, *a, **k):
+        pass
+
+    def table(self, *a, **k):
+        pass
+
+    def divider(self, *a, **k):
+        pass
+
+    def container(self, *a, **k):
+        return _Ctx()
+
+    def tabs(self, labels, **k):
+        return [_Ctx() for _ in labels]
+
     def form_submit_button(self, *a, **k):
         return False  # never submit → no DB writes
 
@@ -223,3 +241,42 @@ def test_anchored_search_hides_unrelated_at_risk(monkeypatch, cfg, prior):
     # At-risk cards use a red-tinted border; opportunity/transition cards do not.
     at_risk_cards = [m for m in fake.markdowns if "border-color: #442222" in m]
     assert not any("Logistics Dispatcher" in m for m in at_risk_cards)
+
+
+def test_render_arabic_mode_and_autonomy_tab(monkeypatch, cfg, prior):
+    radar, fake = _install_fake(monkeypatch, lang="ar")
+    radar.render(dict(ev.CURRENT_AI_SCENARIO), prior, cfg)
+    assert fake.errors == []
+
+    for mod in ("ui.tabs.autonomy",):
+        monkeypatch.delitem(sys.modules, mod, raising=False)
+    import importlib
+    for code in ("en", "ar"):
+        fake_auto = FakeStreamlit(lang=code)
+        monkeypatch.setitem(sys.modules, "streamlit", fake_auto)
+        monkeypatch.delitem(sys.modules, "ui.tabs.autonomy", raising=False)
+        auto = importlib.import_module("ui.tabs.autonomy")
+        auto.render(dict(ev.CURRENT_AI_SCENARIO), prior, cfg)
+        assert fake_auto.errors == []
+
+
+def test_policy_brief_and_autonomy_summary(prior):
+    from services.dashboard_data import get_autonomy_summary
+    from services.policy_brief import (
+        generate_policy_brief_csv,
+        generate_policy_brief_markdown,
+    )
+
+    kb = job_radar.load_knowledge_base("data/jobs_kb.json")
+    scored = job_radar.compute_impact_scores(kb, dict(ev.CURRENT_AI_SCENARIO))
+    md_en = generate_policy_brief_markdown(scored, dict(ev.CURRENT_AI_SCENARIO), prior, lang="en")
+    assert "ISCO-08" in md_en and "D33" in md_en and "MOHRE" in md_en
+    md_ar = generate_policy_brief_markdown(scored, dict(ev.CURRENT_AI_SCENARIO), prior, lang="ar")
+    assert "D33" in md_ar and "MOHRE" in md_ar
+    csv_out = generate_policy_brief_csv(scored)
+    assert "isco08_code" in csv_out and "mohre_skill_level" in csv_out
+
+    summary = get_autonomy_summary()
+    assert summary["live_predictions_count"] >= 500
+    assert summary["isco_mapped_roles"] == 65
+    assert summary["kb_total_roles"] == 92

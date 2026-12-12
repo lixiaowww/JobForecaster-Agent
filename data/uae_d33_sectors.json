@@ -1,0 +1,93 @@
+{
+  "Tech": {
+    "pillar_id": "digital_ai_economy",
+    "pillar_en": "AI, Cloud & Digital Economy (D33)",
+    "pillar_ar": "الاقتصاد الرقمي والذكاء الاصطناعي (D33)",
+    "d33_priority": "core",
+    "dubai_anchor_entities": ["Dubai AI Campus", "Dubai Internet City", "Digital Dubai"]
+  },
+  "Finance": {
+    "pillar_id": "global_financial_hub",
+    "pillar_en": "Global Financial & FinTech Hub (D33)",
+    "pillar_ar": "المركز المالي العالمي والتكنولوجيا المالية (D33)",
+    "d33_priority": "core",
+    "dubai_anchor_entities": ["DIFC", "DFSA", "VARA"]
+  },
+  "Logistics": {
+    "pillar_id": "trade_logistics_corridor",
+    "pillar_en": "Global Trade & Smart Logistics Corridor (D33)",
+    "pillar_ar": "ممر التجارة العالمية واللوجستيات الذكية (D33)",
+    "d33_priority": "core",
+    "dubai_anchor_entities": ["DP World", "JAFZA", "Dubai South"]
+  },
+  "Manufacturing": {
+    "pillar_id": "advanced_manufacturing",
+    "pillar_en": "Advanced Manufacturing & Industry 4.0 (D33 / Operation 300bn)",
+    "pillar_ar": "التصنيع المتقدم والثورة الصناعية الرابعة (D33)",
+    "d33_priority": "core",
+    "dubai_anchor_entities": ["Dubai Industrial City", "JAFZA Industrial"]
+  },
+  "Hospitality": {
+    "pillar_id": "tourism_hospitality",
+    "pillar_en": "Global Tourism & Hospitality Hub (D33)",
+    "pillar_ar": "السياحة والضيافة العالمية (D33)",
+    "d33_priority": "core",
+    "dubai_anchor_entities": ["Dubai DET", "Emirates Group"]
+  },
+  "Retail": {
+    "pillar_id": "commerce_retail",
+    "pillar_en": "Omnichannel Commerce & Retail Innovation (D33)",
+    "pillar_ar": "التجارة متعددة القنوات والابتكار في التجزئة (D33)",
+    "d33_priority": "enabling",
+    "dubai_anchor_entities": ["Dubai CommerCity", "Dubai Chambers"]
+  },
+  "Construction": {
+    "pillar_id": "urban_infrastructure",
+    "pillar_en": "Smart Urban Infrastructure & Green Buildings (Dubai 2040)",
+    "pillar_ar": "البنية التحتية الحضرية الذكية والمباني الخضراء (خطة دبي 2040)",
+    "d33_priority": "enabling",
+    "dubai_anchor_entities": ["Dubai Municipality", "DEWA"]
+  },
+  "Healthcare": {
+    "pillar_id": "health_biotech",
+    "pillar_en": "Smart Healthcare & Life Sciences (D33)",
+    "pillar_ar": "الرعاية الصحية الذكية وعلوم الحياة (D33)",
+    "d33_priority": "enabling",
+    "dubai_anchor_entities": ["Dubai Health Authority (DHA)", "Dubai Healthcare City"]
+  },
+  "Education": {
+    "pillar_id": "human_capital_reskilling",
+    "pillar_en": "Future Skills, Higher Ed & Workforce Reskilling (D33)",
+    "pillar_ar": "مهارات المستقبل وإعادة تأهيل القوى العاملة (D33)",
+    "d33_priority": "enabling",
+    "dubai_anchor_entities": ["KHDA", "Dubai Future Academy"]
+  },
+  "Government": {
+    "pillar_id": "smart_governance",
+    "pillar_en": "AI-Native Public Services & Workforce Policy",
+    "pillar_ar": "الخدمات الحكومية المدعومة بالذكاء الاصطناعي وسياسات العمل",
+    "d33_priority": "enabling",
+    "dubai_anchor_entities": ["Digital Dubai", "MOHRE", "Dubai Future Foundation"]
+  },
+  "Legal": {
+    "pillar_id": "regulatory_governance",
+    "pillar_en": "Commercial Law, Compliance & AI Governance",
+    "pillar_ar": "القانون التجاري والامتثال وحوكمة الذكاء الاصطناعي",
+    "d33_priority": "enabling",
+    "dubai_anchor_entities": ["DIFC Courts", "DIAC"]
+  },
+  "Media": {
+    "pillar_id": "creative_economy",
+    "pillar_en": "Creative & Digital Media Economy (D33)",
+    "pillar_ar": "الاقتصاد الإبداعي والإعلام الرقمي (D33)",
+    "d33_priority": "foundational",
+    "dubai_anchor_entities": ["Dubai Media City", "Dubai Production City"]
+  },
+  "Agriculture": {
+    "pillar_id": "food_security_agritech",
+    "pillar_en": "Food Security & Controlled-Environment AgriTech (UAE 2051)",
+    "pillar_ar": "الأمن الغذائي والتكنولوجيا الزراعية المستدامة (الإمارات 2051)",
+    "d33_priority": "foundational",
+    "dubai_anchor_entities": ["Food Tech Valley", "MOCCAE"]
+  }
+}

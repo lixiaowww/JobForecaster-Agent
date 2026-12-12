@@ -8,6 +8,7 @@ import requests
 
 from bots.base import dispatch_command
 from services.config_loader import load_config
+from services.privacy import anonymize_contributor_id
 
 
 def run_telegram_bot() -> None:
@@ -36,7 +37,7 @@ def run_telegram_bot() -> None:
                 continue
             chat_id = msg["chat"]["id"]
             user = msg.get("from", {})
-            contributor_id = f"tg:{user.get('id', chat_id)}"
+            contributor_id = anonymize_contributor_id("tg", user.get("id", chat_id))
             parts = text.split(None, 1)
             command = parts[0]
             args = parts[1] if len(parts) > 1 else ""

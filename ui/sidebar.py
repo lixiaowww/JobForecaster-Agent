@@ -1,6 +1,7 @@
 """Sidebar scenario controls."""
 from __future__ import annotations
 
+import os
 import streamlit as st
 import evolution as ev
 
@@ -118,18 +119,19 @@ def render_sidebar(job_radar_cfg: dict | None = None) -> dict:
     st.sidebar.markdown("---")
     st.sidebar.markdown(t("sidebar_harness"))
 
-    st.sidebar.markdown("---")
-    st.sidebar.markdown(f"### ☕ {t('sidebar_donation')}")
-    st.sidebar.markdown(f"""
-    <div class="metric-card" style="text-align: left; padding: 12px; border-color: #38bdf8; background: rgba(56, 139, 253, 0.05); border-radius: 8px;">
-        <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: #8b949e !important;">
-            {t("sidebar_donation_body")}
-        </p>
-        <div style="margin-top: 10px; text-align: center;">
-            <a href="https://buymeacoffee.com/lixiaowww" target="_blank" style="text-decoration: none;">
-                <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 40px !important;width: 145px !important;" >
-            </a>
+    if os.getenv("SHOW_DONATION_WIDGET", "").strip().lower() in ("1", "true", "yes"):
+        st.sidebar.markdown("---")
+        st.sidebar.markdown(f"### ☕ {t('sidebar_donation')}")
+        st.sidebar.markdown(f"""
+        <div class="metric-card" style="text-align: left; padding: 12px; border-color: #38bdf8; background: rgba(56, 139, 253, 0.05); border-radius: 8px;">
+            <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: #8b949e !important;">
+                {t("sidebar_donation_body")}
+            </p>
+            <div style="margin-top: 10px; text-align: center;">
+                <a href="https://buymeacoffee.com/lixiaowww" target="_blank" style="text-decoration: none;">
+                    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 40px !important;width: 145px !important;" >
+                </a>
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
     return scenario_input

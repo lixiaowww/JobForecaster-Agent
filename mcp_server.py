@@ -26,6 +26,7 @@ from services.mcp_handlers import (
     INDUSTRIES,
     handle_get_calibration_scoreboard,
     handle_get_ood_assessment,
+    handle_get_uae_societal_overview,
     handle_list_open_predictions,
     handle_search_jobs,
 )
@@ -96,6 +97,20 @@ def search_jobs_tool(
 )
 def list_open_predictions_tool(limit: int = 20) -> dict:
     return handle_list_open_predictions(limit=limit)
+
+
+@mcp.tool(
+    name="get_uae_societal_overview",
+    description=(
+        "Return UAE macroeconomic baseline (World Bank / ILOSTAT ARE), "
+        "UAE MOHRE 9-level skill tier exposure, and Dubai D33 sector resilience summary."
+    ),
+)
+def get_uae_societal_overview_tool(
+    scenario_json: str | None = None,
+    lang: str = "en",
+) -> dict:
+    return handle_get_uae_societal_overview(scenario_json=scenario_json, lang=lang)
 
 
 def main() -> None:

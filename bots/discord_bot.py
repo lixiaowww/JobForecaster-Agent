@@ -5,6 +5,7 @@ import os
 
 from bots.base import dispatch_command
 from services.config_loader import load_config
+from services.privacy import anonymize_contributor_id
 
 
 def run_discord_bot() -> None:
@@ -31,26 +32,26 @@ def run_discord_bot() -> None:
 
     @bot.command(name="crowdhelp")
     async def crowdhelp(ctx):
-        await ctx.send(dispatch_command(str(ctx.author.id), "/help", ""))
+        await ctx.send(dispatch_command(anonymize_contributor_id("discord", ctx.author.id), "/help", ""))
 
     @bot.command(name="contribute")
     async def contribute(ctx, target_id: str):
         try:
-            await ctx.send(dispatch_command(f"discord:{ctx.author.id}", "/contribute", target_id))
+            await ctx.send(dispatch_command(anonymize_contributor_id("discord", ctx.author.id), "/contribute", target_id))
         except Exception as e:
             await ctx.send(f"❌ {e}")
 
     @bot.command(name="fcsubmit")
     async def fcsubmit(ctx, *, payload: str):
         try:
-            await ctx.send(dispatch_command(f"discord:{ctx.author.id}", "/submit", payload))
+            await ctx.send(dispatch_command(anonymize_contributor_id("discord", ctx.author.id), "/submit", payload))
         except Exception as e:
             await ctx.send(f"❌ {e}")
 
     @bot.command(name="crowd")
     async def crowd(ctx, target_id: str):
         try:
-            await ctx.send(dispatch_command(f"discord:{ctx.author.id}", "/crowd", target_id))
+            await ctx.send(dispatch_command(anonymize_contributor_id("discord", ctx.author.id), "/crowd", target_id))
         except Exception as e:
             await ctx.send(f"❌ {e}")
 
