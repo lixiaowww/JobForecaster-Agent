@@ -17,8 +17,8 @@ Phase 9 release plus a **search-layer upgrade**: multilingual semantic embedding
 | **`SentenceEmbedder`** (`paraphrase-multilingual-MiniLM-L12-v2`) | Title-only semantic vectors via `_job_embed_title()` — **title + `title_zh` + `search_aliases` only** (no description dilution) |
 | **Representative score lifts** | `software developer` → Software Engineer: **0.60 → 0.845**; `lawyer` → Lawyer: **0.00 → 0.944** |
 | **2-char token filter fix** | Lexical overlap keeps domain abbreviations: `ml`, `hr`, `qa`, `gp` (drops only single-char ASCII) |
-| **Chinese queries (no manual alias)** | `护士` **0.869**, `人工智能工程师` **0.956** — multilingual MiniLM + CJK tokenisation |
-| **KB alias corrections** | `医生` → `hc_general_practitioner`; `financial analyst` → `fin_credit_analyst`; radiologist title de-noised |
+| **Multilingual queries (no manual alias)** | non-English "nurse" **0.869**, "AI engineer" **0.956** — multilingual MiniLM + CJK tokenisation |
+| **KB alias corrections** | non-English "doctor" → `hc_general_practitioner`; `financial analyst` → `fin_credit_analyst`; radiologist title de-noised |
 | **CI stays offline (HR-1)** | `config.ci.yaml` → `embedder: hashing`; `config.yaml` / HF Docker → `embedder: sentence_transformers` |
 
 ```yaml
@@ -46,7 +46,7 @@ job_radar:
 ### KB & hot-role coverage
 
 - KB expanded to **~80 occupation profiles** (from 65)
-- `CORE_HOT_ROLE_QUERIES` + `search_aliases` for product manager, software developer, 程序员, etc.
+- `CORE_HOT_ROLE_QUERIES` + `search_aliases` for product manager, software developer, multilingual "programmer", etc.
 - Seed corrections: e.g. `ml engineer` → `tech_ai_infra_eng`, `ai compliance officer` → `legal_compliance_officer`
 
 ### Radar UX (HR-12, interim)

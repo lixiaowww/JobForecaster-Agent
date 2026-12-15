@@ -102,7 +102,7 @@ Parallel surface: `dashboard.py` (Streamlit) + `services/read_model.py` (read AP
 | Offline CI search (`RadarHashingEmbedder` via `config.ci.yaml`) | ✅ HR-1 |
 | Bilingual + CJK queries (multilingual embed + lexical tokens) | ✅ v0.10 |
 | Query title normalization (`normalize_search_query`, `title_aliases`) | ✅ v0.10 |
-| User-facing match tiers (无匹配 / 弱 / 强) | ✅ Phase 8 |
+| User-facing match tiers (no_match / weak / strong) | ✅ Phase 8 |
 | Personalized transition weights (experience level, retrain tolerance) | ✅ Phase 8 |
 | Field survey: canonical title + experience level (HR-13) | ✅ Phase 8 |
 | BLS + field-feedback calibration overlay | ✅ |
@@ -314,7 +314,7 @@ also ignored user seniority (novice vs senior retrain cost) and field survey lac
 
 - [x] **HR-12** Enforce retrieval≠recommendation in Radar UI: search → pick anchor role → rank browse/related by `transition_score`
 - [x] **HR-3** Move search thresholds + embed/lex blend to `config.yaml` → `job_radar.search.*`
-- [x] **User-facing tiers** on `combined_similarity`: 无匹配 (&lt; weak) / 弱 / 强 (replace misleading single green banner)
+- [x] **User-facing tiers** on `combined_similarity`: no_match (&lt; weak) / weak / strong (replace misleading single green banner)
 - [x] **HR-13** Add `JobFeedback.experience_level`; survey field + i18n; migration-safe default for existing rows
 - [x] **Stratified field calibration** — `get_empirical_metrics()` groups by `(title, experience_level)` when n≥5; fallback to title-only
 - [x] **Sidebar user profile** (session): experience level + max retrain months → override `_TRANSITION_WEIGHTS` / filter candidates

@@ -14,7 +14,7 @@ Phase 8 release: fixes the conflation of **text search** and **career transition
 
 - **Retrieval ≠ recommendation** — search ranks by `combined_similarity` (embedding + lexical blend); transition paths rank by `transition_score` only
 - Search thresholds moved to `config.yaml` → `job_radar.search.*` (no more hard-coded constants)
-- User-facing match tiers: **无匹配 / 弱 / 强** (tier_no_match 0.42, tier_strong 0.65)
+- User-facing match tiers: **no_match / weak / strong** (tier_no_match 0.42, tier_strong 0.65)
 - Search sets an **anchor role**; opportunity list re-sorted by transition fit from that anchor
 - Regression fix retained: multi-word queries like "finance process improvement" no longer surface unrelated AI trading roles
 

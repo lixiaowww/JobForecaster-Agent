@@ -255,7 +255,7 @@ Multi-word penalty: queries with ≥2 tokens require hits on at least `max(2, �
 **Lexical tokens:** `_SEARCH_TOKEN` matches ASCII alphanumerics and CJK runs (`[\u4e00-\u9fff]{2,}`).
 `_query_tokens()` keeps tokens **≥ 2 characters** (preserves `ml`, `hr`, `qa`, `gp`; drops single-char ASCII only).
 
-**Bilingual semantic:** `paraphrase-multilingual-MiniLM-L12-v2` embeds query and title documents in a shared space — Chinese queries like `护士` / `人工智能工程师` match without per-query manual aliases.
+**Bilingual semantic:** `paraphrase-multilingual-MiniLM-L12-v2` embeds query and title documents in a shared space — multilingual queries (such as non-English "nurse" or "AI engineer") match without per-query manual aliases.
 
 **Hot-role guardrail:** `CORE_HOT_ROLE_QUERIES` — CI + query-agent audit assert each pair hits `expected_id` with `sim ≥ tier_weak`.
 
@@ -741,8 +741,8 @@ Rationale: embedding the full description diluted role-name similarity (e.g. unr
 |-------|---------------------------|---------------------------|
 | `software developer` | ~0.60 | **0.845** |
 | `lawyer` | ~0.00 | **0.944** |
-| `护士` | ~0.00 | **0.869** |
-| `人工智能工程师` | — | **0.956** |
+| `nurse (non-English)` | ~0.00 | **0.869** |
+| `AI engineer (non-English)` | — | **0.956** |
 
 ### 15.4 Lexical abbreviation fix
 

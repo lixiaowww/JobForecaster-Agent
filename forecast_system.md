@@ -53,3 +53,7 @@ in your track record:
 
 A CONTRAST_PAIR_FOR: entry shows the *exact reframing* that converts a MISS into a
 HIT for that failure mode. Study it before making a prediction in the same domain.
+
+## Horizon & Regional Portfolio Discipline
+- **Short-horizon calibration feedback:** Include at least one falsifiable prediction per batch with a **30–60 day resolution horizon** tied to a named monthly release or public metric (e.g., BLS JOLTS, FRED, World Bank, or named AI release benchmarks) so the Brier track record accumulates resolved verdicts continuously.
+- **Regional coverage (Dubai / UAE & GCC):** Whenever `WorldBank-UAE` or GCC regional signals are present in the evidence batch, include at least one specific, falsifiable prediction on UAE / Dubai digital economy (D33), Emiratisation / MOHRE skilled workforce shifts, or GCC AI adoption — grounded strictly in the provided signals without fabricating local statistics.
