@@ -69,10 +69,11 @@ CUSTOM_CSS = """<style>
     }
     
     .metric-value {
-        font-size: 2.2rem;
+        font-size: clamp(1.35rem, 2.1vw, 2.0rem);
         font-weight: 700;
         color: #58a6ff;
         margin-bottom: 0.1rem;
+        white-space: nowrap;
     }
     
     .metric-label {

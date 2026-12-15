@@ -4,7 +4,8 @@ headless = true
 enableCORS = false
 enableXsrfProtection = false
 enableWebsocketCompression = false
-fileWatcherType = "none"
+# Note: Dockerfile already passes --server.fileWatcherType=none for HF Spaces;
+# leave default file watcher enabled here so Streamlit Cloud reloads .py edits after git pull.
 baseUrlPath = ""
 
 [client]
