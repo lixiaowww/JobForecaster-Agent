@@ -209,11 +209,14 @@ def render(scenario_input: dict, prior, job_radar_cfg: dict):
                     hover_data=["Roles", "At-Risk", "Avg Impact"],
                 )
                 fig_d33.update_layout(
+                    yaxis=dict(title="", automargin=True),
+                    xaxis=dict(automargin=True),
+                    coloraxis_showscale=False,
                     paper_bgcolor="rgba(0,0,0,0)",
                     plot_bgcolor="rgba(0,0,0,0)",
                     font=dict(color="#c9d1d9"),
-                    height=360,
-                    margin=dict(l=20, r=20, t=45, b=20),
+                    height=400,
+                    margin=dict(l=10, r=20, t=45, b=20),
                 )
                 st.plotly_chart(fig_d33, width="stretch")
 

@@ -16,6 +16,7 @@ An autonomous AI × economy forecasting loop — grounded in economic theory,
 self-calibrating via Brier scoring, and designed to be honest about the limits
 of historical extrapolation.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://jobforecaster-agent.streamlit.app)
 [![CI](https://github.com/lixiaowww/JobForecaster-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/lixiaowww/JobForecaster-Agent/actions)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-BUSL--1.1-green)
@@ -385,7 +386,7 @@ See **[docs/DEPLOY.md](docs/DEPLOY.md)** for setup (Pages, `GROQ_API_KEY` secret
 
 ### Interactive dashboard (Streamlit Community Cloud & Hugging Face Spaces)
 
-> Primary free interactive hosting runs on **Streamlit Community Cloud** (auto-deploys from `main`, 1 GB RAM with CPU-only PyTorch and graceful embedder fallback), alongside daily static reports on **GitHub Pages**. Hugging Face Spaces deprecated its native Streamlit SDK (2025-04); use the **Docker** SDK with the included `Dockerfile` (`app_port: 8501`).
+> **Live Demo:** https://jobforecaster-agent.streamlit.app — hosted on **Streamlit Community Cloud** (auto-deploys from `main`, 1 GB RAM with CPU-only PyTorch and graceful embedder fallback), alongside daily static reports on **GitHub Pages**. Hugging Face Spaces deprecated its native Streamlit SDK (2025-04); use the **Docker** SDK with the included `Dockerfile` (`app_port: 8501`).
 
 ```bash
 streamlit run app.py          # local

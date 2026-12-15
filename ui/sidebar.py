@@ -8,6 +8,7 @@ import evolution as ev
 from ui.i18n import (
     EXPERIENCE_LEVEL_CODES,
     experience_level_label,
+    lang,
     render_language_selector,
     t,
     var_help,
@@ -101,7 +102,7 @@ def render_sidebar(job_radar_cfg: dict | None = None) -> dict:
         EXPERIENCE_LEVEL_CODES,
         index=exp_idx,
         format_func=experience_level_label,
-        key="sidebar_experience_level",
+        key=f"sidebar_experience_level_{lang()}",
     )
     cap_key = f"{experience_level}_retrain_cap_months"
     default_cap = int(pcfg.get(cap_key, {"junior": 6, "mid": 12, "senior": 24}[experience_level]))

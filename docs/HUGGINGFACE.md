@@ -7,7 +7,7 @@ Deploy the **JobForecaster Agent** interactive Streamlit dashboard (`dashboard.p
 | Surface | Role |
 |---|---|
 | [GitHub Pages](https://lixiaowww.github.io/JobForecaster-Agent/) | Daily automated forecast reports & static feed |
-| **Streamlit Community Cloud** | Primary free interactive dashboard (auto-deploys from `main`) |
+| **[Streamlit Community Cloud](https://jobforecaster-agent.streamlit.app)** | Primary free interactive dashboard (auto-deploys from `main`) |
 | **Hugging Face Spaces (Docker)** | Optional containerized mirror (`Dockerfile`, port `8501`) |
 
 ---
