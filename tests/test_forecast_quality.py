@@ -165,3 +165,191 @@ class TestGroqRateLimit:
 
         with pytest.raises(RuntimeError):
             fc._call_groq("sys", "usr", max_tokens=10, model="llama", api_key="x")
+
+    def test_429_multi_retry_honours_body_wait_time(self, monkeypatch):
+        """429 twice with Groq body 'Please try again in 11.2725s' then 200 on attempt 3."""
+        import json as _json
+        import requests as _req
+        import forecast as fc
+
+        sleeps = []
+        calls = {"n": 0}
+        body_429 = (
+            '{"error":{"message":"Rate limit reached on tokens per minute (TPM): '
+            'Limit 8000, Used 1577, Requested 7926. Please try again in 11.2725s."}}'
+        )
+
+        class FakeResp:
+            def __init__(self, status_code, body, headers=None):
+                self.status_code = status_code
+                self.text = body
+                self.headers = headers or {}
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise Exception(f"HTTP {self.status_code}")
+
+            def json(self):
+                return _json.loads(self.text)
+
+        def fake_post(url, json=None, headers=None, timeout=None):
+            calls["n"] += 1
+            if calls["n"] <= 2:
+                return FakeResp(429, body_429, headers={"Retry-After": "2"})
+            return FakeResp(200, '{"choices":[{"message":{"content":"recovered"}}]}')
+
+        monkeypatch.setattr("forecast.time.sleep", lambda s: sleeps.append(s))
+        monkeypatch.setattr(_req, "post", fake_post)
+
+        result = fc._call_groq(
+            "sys", "usr", max_tokens=2400, model="openai/gpt-oss-120b", api_key="x"
+        )
+        assert result == "recovered"
+        assert calls["n"] == 3
+        assert sleeps == [14, 14]
+
+    def test_429_tpm_overage_reduces_max_tokens(self, monkeypatch):
+        """If Requested > Limit, retry shrinks payload max_tokens to fit TPM cap."""
+        import json as _json
+        import requests as _req
+        import forecast as fc
+
+        seen_max_tokens = []
+        body_429 = (
+            '{"error":{"message":"Rate limit reached: '
+            'Limit 8000, Used 0, Requested 8600. Please try again in 1s."}}'
+        )
+
+        class FakeResp:
+            def __init__(self, status_code, body):
+                self.status_code = status_code
+                self.text = body
+                self.headers = {}
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise Exception(f"HTTP {self.status_code}")
+
+            def json(self):
+                return _json.loads(self.text)
+
+        def fake_post(url, json=None, headers=None, timeout=None):
+            seen_max_tokens.append(json["max_tokens"])
+            if len(seen_max_tokens) == 1:
+                return FakeResp(429, body_429)
+            return FakeResp(200, '{"choices":[{"message":{"content":"ok"}}]}')
+
+        monkeypatch.setattr("forecast.time.sleep", lambda s: None)
+        monkeypatch.setattr(_req, "post", fake_post)
+
+        result = fc._call_groq(
+            "sys", "usr", max_tokens=4000, model="openai/gpt-oss-120b", api_key="x"
+        )
+        assert result == "ok"
+        assert len(seen_max_tokens) == 2
+        assert seen_max_tokens[0] == 4000
+        assert 800 <= seen_max_tokens[1] < 4000
+
+
+class TestFutureResolutionGuard:
+    def test_generate_predictions_drops_past_and_today_dates(self, monkeypatch):
+        import json as _json
+        from datetime import date, timedelta
+        import forecast as fc
+
+        today = date.today()
+        past_date = (today - timedelta(days=30)).isoformat()
+        today_str = today.isoformat()
+        future_date = (today + timedelta(days=45)).isoformat()
+
+        payload = {
+            "predictions": [
+                {
+                    "statement": "Past claim that should be rejected",
+                    "rationale": "r",
+                    "category": "labor",
+                    "confidence": 0.5,
+                    "horizon": "2026-Q1",
+                    "resolution_date": past_date,
+                    "resolution_criteria": "c",
+                    "sources": [],
+                },
+                {
+                    "statement": "Today claim that should be rejected",
+                    "rationale": "r",
+                    "category": "labor",
+                    "confidence": 0.5,
+                    "horizon": "2026-Q4",
+                    "resolution_date": today_str,
+                    "resolution_criteria": "c",
+                    "sources": [],
+                },
+                {
+                    "statement": "Valid future claim",
+                    "rationale": "r",
+                    "category": "labor",
+                    "confidence": 0.6,
+                    "horizon": "2027-Q1",
+                    "resolution_date": future_date,
+                    "resolution_criteria": "c",
+                    "sources": [],
+                },
+            ]
+        }
+        monkeypatch.setattr(fc, "call_llm", lambda *a, **kw: _json.dumps(payload))
+        preds = fc.generate_predictions([], "track", max_predictions=3)
+        assert [p.statement for p in preds] == ["Valid future claim"]
+        assert preds[0].resolution_date == date.fromisoformat(future_date)
+
+
+class TestBalancedSignalGathering:
+    def test_gather_signals_round_robins_and_dedups(self):
+        import ingest as ing
+        from schemas import Signal
+
+        class DummySource:
+            def __init__(self, name, items):
+                self.name = name
+                self._items = items
+
+            def gather(self, limit=10):
+                return self._items[:limit]
+
+        arxiv = DummySource(
+            "arxiv",
+            [
+                Signal(source="arxiv", title=f"Paper {i}", url=f"https://arxiv.org/abs/2601.{i:05d}")
+                for i in range(20)
+            ],
+        )
+        rss = DummySource(
+            "rss",
+            [
+                Signal(source="rss", title="Gulf Biz UAE AI", url="https://gulfbusiness.com/uae-ai"),
+                Signal(source="rss", title="Duplicate Paper 0", url="https://arxiv.org/abs/2601.00000"),
+                Signal(source="rss", title="Fed Press Release", url="https://federalreserve.gov/pr1"),
+            ],
+        )
+        uae = DummySource(
+            "worldbank_uae",
+            [
+                Signal(source="WorldBank-UAE", title="UAE GDP Growth", url="https://data.worldbank.org/uae-gdp"),
+            ],
+        )
+
+        out = ing.gather_signals([arxiv, rss, uae], max_total=6)
+        assert len(out) == 6
+        sources_seen = {s.source for s in out}
+        assert sources_seen == {"arxiv", "rss", "WorldBank-UAE"}
+        urls = [s.url for s in out]
+        assert len(urls) == len(set(urls))
+
+
+class TestCiTokenBudgetConfig:
+    def test_config_ci_yaml_fits_groq_8k_tpm_ceiling(self):
+        import yaml
+        from paths import PROJECT_ROOT
+
+        cfg = yaml.safe_load((PROJECT_ROOT / "config.ci.yaml").read_text(encoding="utf-8"))
+        assert cfg["max_signals"] <= 20
+        assert cfg["max_tokens"] <= 2800

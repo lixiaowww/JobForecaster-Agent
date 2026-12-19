@@ -14,6 +14,7 @@ comparative advantage, the O-ring theory.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -35,6 +36,8 @@ PROMPT_PATH = Path(__file__).resolve().parent / "forecast_system.md"
 _GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 _GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b"
 _ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-4-6"
+_GROQ_RETRY_IN_RE = re.compile(r"try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(ms|s)\b", re.IGNORECASE)
+_GROQ_TPM_RE = re.compile(r"Limit\s+(\d+),\s*Used\s+(\d+),\s*Requested\s+(\d+)", re.IGNORECASE)
 _MOCK_MODE = False
 
 
@@ -62,7 +65,7 @@ def call_llm(
     system: str,
     user: str,
     *,
-    max_tokens: int = 4000,
+    max_tokens: int = 2400,
     model: Optional[str] = None,
 ) -> str:
     """Route an LLM call to mock, Groq, or Anthropic (first available)."""
@@ -85,11 +88,50 @@ def call_llm(
     )
 
 
-def _call_groq(system: str, user: str, *, max_tokens: int, model: str, api_key: str) -> str:
+def _parse_groq_retry_wait(resp, attempt: int) -> int:
+    """Compute a safe retry delay (seconds) from Groq 429 headers and body text."""
+    header_raw = resp.headers.get("Retry-After")
+    header_present = header_raw is not None and str(header_raw).strip() != ""
+    header_wait = 0.0
+    if header_present:
+        try:
+            header_wait = max(0.0, float(str(header_raw).strip()))
+        except ValueError:
+            header_present = False
+
+    body_wait = 0.0
+    body_present = False
+    text = getattr(resp, "text", "") or ""
+    m = _GROQ_RETRY_IN_RE.search(text)
+    if m:
+        val = float(m.group(1))
+        unit = m.group(2).lower()
+        body_wait = val / 1000.0 if unit == "ms" else val
+        body_present = True
+
+    raw = max(header_wait, body_wait)
+    if not header_present and not body_present:
+        return min(15 * attempt, 60)
+    if raw == 0.0 and header_present and not body_present:
+        return 0
+    return min(math.ceil(raw) + 2, 65)
+
+
+def _call_groq(
+    system: str,
+    user: str,
+    *,
+    max_tokens: int,
+    model: str,
+    api_key: str,
+    max_attempts: int = 4,
+) -> str:
     """Call Groq's OpenAI-compatible chat completions endpoint.
 
-    One automatic retry on HTTP 429 (rate-limit), honouring the Retry-After header
-    up to 60 seconds. Subsequent failures propagate as RuntimeError.
+    Retries on HTTP 429 (rate-limit) up to ``max_attempts`` times, honouring
+    both the ``Retry-After`` header and Groq's JSON body wait duration, and
+    shrinking ``max_tokens`` if a single request exceeds the model's TPM cap.
+    Subsequent failures propagate as RuntimeError.
     """
     import requests  # already in requirements.txt
 
@@ -106,12 +148,27 @@ def _call_groq(system: str, user: str, *, max_tokens: int, model: str, api_key: 
         "Content-Type": "application/json",
     }
 
-    for attempt in range(1, 3):  # attempts 1 and 2
+    for attempt in range(1, max_attempts + 1):
         resp = requests.post(_GROQ_ENDPOINT, json=payload, headers=headers, timeout=60)
-        if resp.status_code == 429 and attempt == 1:
-            retry_after = int(resp.headers.get("Retry-After", "60"))
-            wait = min(retry_after, 60)
-            print(f"  Groq rate-limited (429); retrying after {wait}s …")
+        if resp.status_code == 429 and attempt < max_attempts:
+            body_text = getattr(resp, "text", "") or ""
+            tpm_match = _GROQ_TPM_RE.search(body_text)
+            if tpm_match:
+                limit = int(tpm_match.group(1))
+                requested = int(tpm_match.group(3))
+                if requested > limit:
+                    new_max = max(800, payload["max_tokens"] - (requested - limit) - 256)
+                    if new_max < payload["max_tokens"]:
+                        print(
+                            f"  Groq TPM overage (requested {requested} > limit {limit}); "
+                            f"reducing max_tokens {payload['max_tokens']} -> {new_max}"
+                        )
+                        payload["max_tokens"] = new_max
+            wait = _parse_groq_retry_wait(resp, attempt)
+            print(
+                f"  Groq rate-limited (429, attempt {attempt}/{max_attempts}); "
+                f"retrying after {wait}s …"
+            )
             time.sleep(wait)
             continue
         try:
@@ -122,7 +179,7 @@ def _call_groq(system: str, user: str, *, max_tokens: int, model: str, api_key: 
             ) from exc
         return resp.json()["choices"][0]["message"]["content"]
 
-    raise RuntimeError("Groq rate-limit not cleared after one retry.")
+    raise RuntimeError(f"Groq rate-limit not cleared after {max_attempts} attempts.")
 
 
 def _call_anthropic(system: str, user: str, *, max_tokens: int, model: str) -> str:
@@ -224,6 +281,26 @@ def _parse_json(text: str) -> dict:
 # Public API
 # ---------------------------------------------------------------------------
 
+def _format_signals(
+    signals: list[Signal],
+    max_summary_chars: int = 240,
+    empty_label: str = "(no fresh signals)",
+) -> str:
+    """Format signals compactly for LLM prompts while preserving title and URL."""
+    if not signals:
+        return empty_label
+    lines: list[str] = []
+    for s in signals:
+        head = f"[{s.kind}] {s.title}"
+        summary = (s.summary or "").strip()
+        if len(summary) > max_summary_chars:
+            summary = summary[:max_summary_chars].rstrip() + "…"
+        body = f" — {summary}" if summary else ""
+        src = f" ({s.url})" if s.url else ""
+        lines.append(f"- {head}{body}{src}")
+    return "\n".join(lines)
+
+
 def generate_predictions(
     signals: list[Signal],
     track_record: str,
@@ -231,6 +308,7 @@ def generate_predictions(
     model: Optional[str] = None,
     max_predictions: int = 6,
     evolution_prior: Optional[str] = None,
+    max_tokens: int = 2400,
 ) -> list[Prediction]:
     """Generate up to *max_predictions* new falsifiable predictions.
 
@@ -241,7 +319,7 @@ def generate_predictions(
     """
     system = PROMPT_PATH.read_text()
     today = date.today().isoformat()
-    evidence = "\n".join(f"- {s.as_context()}" for s in signals) or "(no fresh signals)"
+    evidence = _format_signals(signals, max_summary_chars=240, empty_label="(no fresh signals)")
     prior_block = evolution_prior or "(no evolution prior supplied)"
 
     user = f"""Today is {today}.
@@ -286,15 +364,23 @@ your confidence accordingly. If the job-evolution prior shows OUTSIDE HISTORY, w
 confidence intervals and avoid precise point estimates. Reserve high confidence (>0.8)
 for near-certainties."""
 
-    text = call_llm(system, user, max_tokens=4000, model=model)
+    text = call_llm(system, user, max_tokens=max_tokens, model=model)
     data = _parse_json(text)
 
+    today_date = date.today()
     preds: list[Prediction] = []
     for item in data.get("predictions", []):
         try:
             item["sources"] = _sanitize_sources(item.get("sources", []))
             item["horizon"] = _normalize_horizon(item.get("horizon", ""))
-            preds.append(Prediction.model_validate(item).assign_id())
+            pred = Prediction.model_validate(item).assign_id()
+            if pred.resolution_date <= today_date:
+                print(
+                    f"  ! skipped past/today resolution_date ({pred.resolution_date}): "
+                    f"{pred.statement[:80]}"
+                )
+                continue
+            preds.append(pred)
         except Exception as e:
             print(f"  ! skipped malformed prediction: {e}")
     return preds
@@ -305,6 +391,7 @@ def judge_prediction(
     signals: list[Signal],
     *,
     model: Optional[str] = None,
+    max_tokens: int = 900,
 ) -> tuple[bool | None, str]:
     """Decide whether a due prediction came true. Returns (outcome, rationale).
     outcome is True/False, or None when genuinely undecidable.
@@ -315,7 +402,7 @@ def judge_prediction(
         "is genuinely insufficient, answer AMBIGUOUS. Do not be charitable to the "
         "forecaster. Cite the facts you relied on."
     )
-    evidence = "\n".join(f"- {s.as_context()}" for s in signals) or "(none)"
+    evidence = _format_signals(signals, max_summary_chars=200, empty_label="(none)")
     user = f"""Prediction: {pred.statement}
 Made on: {pred.created_at.date()}  |  Resolution date: {pred.resolution_date}
 Resolution criteria: {pred.resolution_criteria}
@@ -325,7 +412,7 @@ Fresh evidence available:
 
 Return ONLY JSON: {{"verdict": "TRUE|FALSE|AMBIGUOUS", "rationale": "facts you relied on"}}"""
 
-    text = call_llm(system, user, max_tokens=1200, model=model)
+    text = call_llm(system, user, max_tokens=max_tokens, model=model)
     data = _parse_json(text)
     verdict = data.get("verdict", "AMBIGUOUS").upper()
     rationale = data.get("rationale", "")

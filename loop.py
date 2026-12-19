@@ -47,7 +47,8 @@ def run_cycle(cfg: dict) -> dict:
     due = reg.due()
     print(f"[resolve] {len(due)} prediction(s) due")
     if due:
-        fresh_for_judging = ing.gather_signals(sources, max_total=30)
+        fresh_for_judging = ing.gather_signals(
+            sources, max_total=min(15, int(cfg.get("max_signals", 16))))
         for p in due:
             outcome, why = fc.judge_prediction(
                 p, fresh_for_judging, model=model)
@@ -77,7 +78,8 @@ def run_cycle(cfg: dict) -> dict:
     preds = fc.generate_predictions(
         signals, track, model=model,
         max_predictions=cfg.get("max_predictions", 6),
-        evolution_prior=evolution_prior)
+        evolution_prior=evolution_prior,
+        max_tokens=int(cfg.get("max_tokens", 2400)))
     print(f"[forecast] {len(preds)} candidate prediction(s)")
 
     # 5. dedup + persist --------------------------------------------------

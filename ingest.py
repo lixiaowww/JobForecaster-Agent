@@ -160,15 +160,31 @@ class FredSource:
 
 
 def gather_signals(sources: list[Source], max_total: int = 40) -> list[Signal]:
+    if not sources or max_total <= 0:
+        return []
+    per_source = max(5, min(max_total, (max_total // max(1, len(sources))) * 2 + 2))
+    buckets: list[list[Signal]] = []
+    for src in sources:
+        try:
+            buckets.append(list(src.gather(limit=per_source)))
+        except Exception:
+            continue
+
     seen: set[str] = set()
     out: list[Signal] = []
-    for src in sources:
-        for s in src.gather(limit=max_total):
+    max_len = max((len(b) for b in buckets), default=0)
+    for idx in range(max_len):
+        for bucket in buckets:
+            if idx >= len(bucket):
+                continue
+            s = bucket[idx]
             key = (s.url or s.title).strip().lower()
             if key and key not in seen:
                 seen.add(key)
                 out.append(s)
-    return out[:max_total]
+                if len(out) >= max_total:
+                    return out
+    return out
 
 
 class WorldBankUAESource:
