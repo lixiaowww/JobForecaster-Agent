@@ -1,0 +1,57 @@
+name: Keep Streamlit Cloud Awake
+
+# Streamlit Community Cloud puts free apps to sleep after ~7 days with no
+# active browser/WebSocket session. A plain curl only downloads the HTML shell,
+# so we open the live app once daily with headless Chromium via Playwright and
+# click the wake button if the app happens to be sleeping.
+
+on:
+  schedule:
+    - cron: "0 17 * * *"   # 17:00 UTC daily
+  workflow_dispatch:
+
+concurrency:
+  group: keep-streamlit-awake
+  cancel-in-progress: false
+
+jobs:
+  wake-streamlit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          pip install --quiet playwright
+          playwright install chromium --with-deps
+
+      - name: Visit live Streamlit Cloud app
+        run: |
+          python - <<'EOF'
+          from playwright.sync_api import sync_playwright
+
+          URL = "https://jobforecaster-agent.streamlit.app/"
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              try:
+                  page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+                  wake_btn = page.locator('button:has-text("Yes, get this app back up")')
+                  if wake_btn.count() > 0 and wake_btn.first.is_visible():
+                      print("App was sleeping — clicking wake button.")
+                      wake_btn.first.click()
+                      page.wait_for_timeout(45000)
+                  else:
+                      # Give the Streamlit iframe/WebSocket session time to connect
+                      page.wait_for_timeout(12000)
+                  print("Page title:", page.title())
+                  print("Current URL:", page.url)
+              except Exception as exc:
+                  print(f"::warning::Streamlit keep-alive visit encountered an issue: {exc}")
+              finally:
+                  browser.close()
+          EOF

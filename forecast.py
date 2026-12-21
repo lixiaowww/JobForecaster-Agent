@@ -65,8 +65,9 @@ def call_llm(
     system: str,
     user: str,
     *,
-    max_tokens: int = 2400,
+    max_tokens: int = 3200,
     model: Optional[str] = None,
+    json_mode: bool = False,
 ) -> str:
     """Route an LLM call to mock, Groq, or Anthropic (first available)."""
     if mock_mode_enabled():
@@ -78,7 +79,8 @@ def call_llm(
 
     if groq_key:
         return _call_groq(system, user, max_tokens=max_tokens,
-                          model=_resolve_groq_model(model), api_key=groq_key)
+                          model=_resolve_groq_model(model), api_key=groq_key,
+                          json_mode=json_mode)
     if anthropic_key:
         return _call_anthropic(system, user, max_tokens=max_tokens,
                                model=model or _ANTHROPIC_DEFAULT_MODEL)
@@ -125,13 +127,16 @@ def _call_groq(
     model: str,
     api_key: str,
     max_attempts: int = 4,
+    json_mode: bool = False,
 ) -> str:
     """Call Groq's OpenAI-compatible chat completions endpoint.
 
     Retries on HTTP 429 (rate-limit) up to ``max_attempts`` times, honouring
     both the ``Retry-After`` header and Groq's JSON body wait duration, and
     shrinking ``max_tokens`` if a single request exceeds the model's TPM cap.
-    Subsequent failures propagate as RuntimeError.
+    When ``json_mode=True``, requests ``response_format: {"type": "json_object"}``
+    and falls back cleanly if Groq returns HTTP 400 ``response_format`` /
+    ``json_validate_failed``. Subsequent failures propagate as RuntimeError.
     """
     import requests  # already in requirements.txt
 
@@ -143,6 +148,8 @@ def _call_groq(
             {"role": "user", "content": user},
         ],
     }
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
@@ -171,6 +178,19 @@ def _call_groq(
             )
             time.sleep(wait)
             continue
+        if (
+            resp.status_code == 400
+            and "response_format" in payload
+            and attempt < max_attempts
+        ):
+            body_lower = (getattr(resp, "text", "") or "").lower()
+            if "response_format" in body_lower or "json_validate_failed" in body_lower:
+                print(
+                    f"  Groq rejected response_format (400, attempt {attempt}/{max_attempts}); "
+                    "retrying without strict json_object mode …"
+                )
+                payload.pop("response_format", None)
+                continue
         try:
             resp.raise_for_status()
         except Exception as exc:
@@ -274,7 +294,11 @@ def _parse_json(text: str) -> dict:
     start, end = t.find("{"), t.rfind("}")
     if start != -1 and end != -1:
         t = t[start:end + 1]
-    return json.loads(t)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        cleaned = re.sub(r",\s*([}\]])", r"\1", t)
+        return json.loads(cleaned)
 
 
 # ---------------------------------------------------------------------------
@@ -308,7 +332,7 @@ def generate_predictions(
     model: Optional[str] = None,
     max_predictions: int = 6,
     evolution_prior: Optional[str] = None,
-    max_tokens: int = 2400,
+    max_tokens: int = 3200,
 ) -> list[Prediction]:
     """Generate up to *max_predictions* new falsifiable predictions.
 
@@ -364,8 +388,21 @@ your confidence accordingly. If the job-evolution prior shows OUTSIDE HISTORY, w
 confidence intervals and avoid precise point estimates. Reserve high confidence (>0.8)
 for near-certainties."""
 
-    text = call_llm(system, user, max_tokens=max_tokens, model=model)
-    data = _parse_json(text)
+    retry_note = (
+        "\n\nYour previous reply was truncated or invalid JSON. Return ONLY a "
+        "strictly valid, compact JSON object matching the schema with no markdown fences."
+    )
+    data = None
+    for attempt in range(1, 3):
+        prompt_user = user if attempt == 1 else user + retry_note
+        text = call_llm(system, prompt_user, max_tokens=max_tokens, model=model, json_mode=True)
+        try:
+            data = _parse_json(text)
+            break
+        except (json.JSONDecodeError, ValueError) as exc:
+            if attempt == 2:
+                raise
+            print(f"  ! invalid JSON from forecast LLM (attempt {attempt}/2): {exc}; retrying …")
 
     today_date = date.today()
     preds: list[Prediction] = []
@@ -391,7 +428,7 @@ def judge_prediction(
     signals: list[Signal],
     *,
     model: Optional[str] = None,
-    max_tokens: int = 900,
+    max_tokens: int = 1200,
 ) -> tuple[bool | None, str]:
     """Decide whether a due prediction came true. Returns (outcome, rationale).
     outcome is True/False, or None when genuinely undecidable.
@@ -412,8 +449,21 @@ Fresh evidence available:
 
 Return ONLY JSON: {{"verdict": "TRUE|FALSE|AMBIGUOUS", "rationale": "facts you relied on"}}"""
 
-    text = call_llm(system, user, max_tokens=max_tokens, model=model)
-    data = _parse_json(text)
+    retry_note = (
+        "\n\nYour previous reply was truncated or invalid JSON. Return ONLY a "
+        "strictly valid, compact JSON object matching the schema with no markdown fences."
+    )
+    data = None
+    for attempt in range(1, 3):
+        prompt_user = user if attempt == 1 else user + retry_note
+        text = call_llm(system, prompt_user, max_tokens=max_tokens, model=model, json_mode=True)
+        try:
+            data = _parse_json(text)
+            break
+        except (json.JSONDecodeError, ValueError) as exc:
+            if attempt == 2:
+                raise
+            print(f"  ! invalid JSON from judge LLM (attempt {attempt}/2): {exc}; retrying …")
     verdict = data.get("verdict", "AMBIGUOUS").upper()
     rationale = data.get("rationale", "")
     outcome = {"TRUE": True, "FALSE": False}.get(verdict, None)

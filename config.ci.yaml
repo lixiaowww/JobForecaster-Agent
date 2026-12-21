@@ -5,7 +5,7 @@ model: openai/gpt-oss-120b   # Groq when GROQ_API_KEY set; else --mock
 mock_llm: false
 database_path: data/forecaster.db
 max_signals: 16
-max_tokens: 2400
+max_tokens: 3200
 max_predictions: 4
 require_review: false
 

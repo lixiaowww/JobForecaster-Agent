@@ -79,7 +79,7 @@ def run_cycle(cfg: dict) -> dict:
         signals, track, model=model,
         max_predictions=cfg.get("max_predictions", 6),
         evolution_prior=evolution_prior,
-        max_tokens=int(cfg.get("max_tokens", 2400)))
+        max_tokens=int(cfg.get("max_tokens", 3200)))
     print(f"[forecast] {len(preds)} candidate prediction(s)")
 
     # 5. dedup + persist --------------------------------------------------

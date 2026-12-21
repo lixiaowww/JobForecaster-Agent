@@ -352,4 +352,86 @@ class TestCiTokenBudgetConfig:
 
         cfg = yaml.safe_load((PROJECT_ROOT / "config.ci.yaml").read_text(encoding="utf-8"))
         assert cfg["max_signals"] <= 20
-        assert cfg["max_tokens"] <= 2800
+        assert cfg["max_tokens"] <= 3400
+
+
+class TestJsonModeAndRecovery:
+    def test_call_groq_json_mode_falls_back_on_400(self, monkeypatch):
+        import json as _json
+        import requests as _req
+        import forecast as fc
+
+        seen_payloads = []
+
+        class FakeResp:
+            def __init__(self, status_code, body):
+                self.status_code = status_code
+                self.text = body
+                self.headers = {}
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise Exception(f"HTTP {self.status_code}")
+
+            def json(self):
+                return _json.loads(self.text)
+
+        def fake_post(url, json=None, headers=None, timeout=None):
+            seen_payloads.append(dict(json))
+            if len(seen_payloads) == 1:
+                return FakeResp(
+                    400,
+                    '{"error":{"message":"json_validate_failed: Failed to generate JSON"}}',
+                )
+            return FakeResp(200, '{"choices":[{"message":{"content":"{\\"ok\\":true}"}}]}')
+
+        monkeypatch.setattr(_req, "post", fake_post)
+        res = fc._call_groq(
+            "sys", "usr", max_tokens=100, model="openai/gpt-oss-120b", api_key="x", json_mode=True
+        )
+        assert res == '{"ok":true}'
+        assert seen_payloads[0].get("response_format") == {"type": "json_object"}
+        assert "response_format" not in seen_payloads[1]
+
+    def test_generate_predictions_retries_on_json_decode_error(self, monkeypatch):
+        import json as _json
+        from datetime import date, timedelta
+        import forecast as fc
+
+        future_date = (date.today() + timedelta(days=45)).isoformat()
+        valid_payload = _json.dumps(
+            {
+                "predictions": [
+                    {
+                        "statement": "Valid claim on retry",
+                        "rationale": "r",
+                        "category": "labor",
+                        "confidence": 0.6,
+                        "horizon": "2027-Q1",
+                        "resolution_date": future_date,
+                        "resolution_criteria": "c",
+                        "sources": [],
+                    }
+                ]
+            }
+        )
+        calls = {"n": 0}
+
+        def fake_call_llm(system, user, **kwargs):
+            calls["n"] += 1
+            assert kwargs.get("json_mode") is True
+            if calls["n"] == 1:
+                return '{"predictions": [{"statement": "truncated"'
+            assert "previous reply was truncated" in user.lower()
+            return valid_payload
+
+        monkeypatch.setattr(fc, "call_llm", fake_call_llm)
+        preds = fc.generate_predictions([], "track", max_predictions=2)
+        assert calls["n"] == 2
+        assert [p.statement for p in preds] == ["Valid claim on retry"]
+
+    def test_parse_json_tolerates_trailing_commas(self):
+        import forecast as fc
+
+        raw = '{"predictions": [{"a": 1, "b": 2,},],}'
+        assert fc._parse_json(raw) == {"predictions": [{"a": 1, "b": 2}]}
