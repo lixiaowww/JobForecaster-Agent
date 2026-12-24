@@ -62,6 +62,9 @@ class RSSSource:
         "https://feeds.bbci.co.uk/news/business/economy/rss.xml",
         "https://blog.google/technology/ai/rss/",
         "https://gulfbusiness.com/feed/",
+        "https://www.hiringlab.org/feed/",
+        "https://www.bls.gov/feed/bls_latest.rss",
+        "https://www150.statcan.gc.ca/n1/dai-quo/rss/dai-quo-eng.xml",
     ]
 
     def __init__(self, feeds: list[str] | None = None):
@@ -100,6 +103,10 @@ class TavilySource:
             "macroeconomic outlook AI productivity",
             "Dubai D33 economic agenda AI workforce digital economy",
             "UAE MOHRE labor market Emiratisation AI jobs skills",
+            'site:economicgraph.linkedin.com OR "LinkedIn Workforce Report" AI hiring skills trend',
+            "site:hiringlab.org AI job postings wage growth",
+            "site:bls.gov OR site:statcan.gc.ca OR site:oecd.ai labor market AI employment report",
+            "site:mohre.gov.ae OR site:fcsc.gov.ae UAE Emiratisation skilled workforce AI",
         ]
 
     def gather(self, limit: int = 9) -> list[Signal]:

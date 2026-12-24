@@ -71,7 +71,13 @@ def evaluate_pair(
         return None
 
     try:
-        raw = call_llm(_SYSTEM, _prompt(anchor, candidate), max_tokens=120)
+        from services.harness.loader import load_transition_eval_prompt
+        system_prompt = load_transition_eval_prompt()
+    except Exception:
+        system_prompt = _SYSTEM
+
+    try:
+        raw = call_llm(system_prompt, _prompt(anchor, candidate), max_tokens=120)
         text = raw.strip()
         if text.startswith("```"):
             text = "\n".join(l for l in text.split("\n") if not l.startswith("```"))

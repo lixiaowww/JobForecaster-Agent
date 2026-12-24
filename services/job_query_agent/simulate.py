@@ -82,26 +82,3 @@ def simulate_kb_profile_new(
         proposal.query, pool, search_cfg=search_cfg,
     )
     return sim, best.get("id") if best else None
-
-
-def simulate_kb_profile_new(
-    proposal: CalibrationProposal,
-    jobs: list[dict],
-    *,
-    job_radar_cfg: dict[str, Any] | None = None,
-) -> tuple[float, str | None]:
-    """Simulate retrieval if a cached LLM profile were added to the KB."""
-    cached = job_radar.get_cached_job_profile(proposal.query)
-    if not cached:
-        return 0.0, None
-    profile = dict(cached)
-    profile.pop("_from_cache", None)
-    ids = {j.get("id") for j in jobs}
-    pool = list(jobs)
-    if profile.get("id") not in ids:
-        pool = pool + [profile]
-    search_cfg = job_radar.resolve_search_config(job_radar_cfg)
-    sim, best = job_radar.find_best_match(
-        proposal.query, pool, search_cfg=search_cfg,
-    )
-    return sim, best.get("id") if best else None

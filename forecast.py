@@ -35,6 +35,10 @@ PROMPT_PATH = Path(__file__).resolve().parent / "forecast_system.md"
 
 _GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 _GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b"
+_GEMINI_ENDPOINT_TMPL = (
+    "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+)
+_GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
 _ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-4-6"
 _GROQ_RETRY_IN_RE = re.compile(r"try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(ms|s)\b", re.IGNORECASE)
 _GROQ_TPM_RE = re.compile(r"Limit\s+(\d+),\s*Used\s+(\d+),\s*Requested\s+(\d+)", re.IGNORECASE)
@@ -56,9 +60,19 @@ def mock_mode_enabled() -> bool:
 
 def _resolve_groq_model(model: Optional[str]) -> str:
     """Use config model only if it looks Groq-compatible; else default."""
-    if model and not model.startswith("claude-"):
+    if model and not model.startswith(("claude-", "gemini-")):
         return model
     return _GROQ_DEFAULT_MODEL
+
+
+def _resolve_gemini_model(model: Optional[str]) -> str:
+    """Use GEMINI_MODEL env var or gemini-* config model; else default."""
+    env_model = os.environ.get("GEMINI_MODEL", "").strip()
+    if env_model:
+        return env_model
+    if model and model.startswith("gemini-"):
+        return model
+    return _GEMINI_DEFAULT_MODEL
 
 
 def call_llm(
@@ -69,23 +83,29 @@ def call_llm(
     model: Optional[str] = None,
     json_mode: bool = False,
 ) -> str:
-    """Route an LLM call to mock, Groq, or Anthropic (first available)."""
+    """Route an LLM call to mock, Groq, Gemini, or Anthropic (first available)."""
     if mock_mode_enabled():
         from services.mock_llm import mock_llm_response
         return mock_llm_response(system, user)
 
     groq_key = os.environ.get("GROQ_API_KEY", "")
+    gemini_key = os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")
     anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "")
 
     if groq_key:
         return _call_groq(system, user, max_tokens=max_tokens,
                           model=_resolve_groq_model(model), api_key=groq_key,
                           json_mode=json_mode)
+    if gemini_key:
+        return _call_gemini(system, user, max_tokens=max_tokens,
+                            model=_resolve_gemini_model(model), api_key=gemini_key,
+                            json_mode=json_mode)
     if anthropic_key:
         return _call_anthropic(system, user, max_tokens=max_tokens,
                                model=model or _ANTHROPIC_DEFAULT_MODEL)
     raise RuntimeError(
-        "No LLM API key found. Set GROQ_API_KEY (free: https://console.groq.com) "
+        "No LLM API key found. Set GROQ_API_KEY (free: https://console.groq.com), "
+        "GEMINI_API_KEY (https://aistudio.google.com/apikey), "
         "or ANTHROPIC_API_KEY in your environment or .env file."
     )
 
@@ -200,6 +220,63 @@ def _call_groq(
         return resp.json()["choices"][0]["message"]["content"]
 
     raise RuntimeError(f"Groq rate-limit not cleared after {max_attempts} attempts.")
+
+
+def _call_gemini(
+    system: str,
+    user: str,
+    *,
+    max_tokens: int,
+    model: str,
+    api_key: str,
+    max_attempts: int = 4,
+    json_mode: bool = False,
+) -> str:
+    """Call Google Gemini REST API (zero extra SDK dependencies)."""
+    import requests
+
+    url = _GEMINI_ENDPOINT_TMPL.format(model=model)
+    gen_cfg: dict[str, object] = {"maxOutputTokens": max_tokens}
+    if json_mode:
+        gen_cfg["responseMimeType"] = "application/json"
+
+    payload: dict[str, object] = {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": gen_cfg,
+    }
+    headers = {
+        "x-goog-api-key": api_key,
+        "Content-Type": "application/json",
+    }
+
+    for attempt in range(1, max_attempts + 1):
+        resp = requests.post(url, json=payload, headers=headers, timeout=60)
+        if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_attempts:
+            wait = min(3 * (2 ** (attempt - 1)), 20)
+            print(
+                f"  Gemini transient HTTP {resp.status_code} (attempt {attempt}/{max_attempts}); "
+                f"retrying after {wait}s …"
+            )
+            time.sleep(wait)
+            continue
+        try:
+            resp.raise_for_status()
+        except Exception as exc:
+            raise RuntimeError(
+                f"Gemini API error (HTTP {resp.status_code}): {resp.text[:300]}"
+            ) from exc
+        data = resp.json()
+        candidates = data.get("candidates") or []
+        if not candidates:
+            raise RuntimeError(f"Gemini API returned no candidates: {str(data)[:300]}")
+        parts = candidates[0].get("content", {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+        if not text:
+            raise RuntimeError(f"Gemini API returned empty text: {str(data)[:300]}")
+        return text
+
+    raise RuntimeError(f"Gemini rate-limit not cleared after {max_attempts} attempts.")
 
 
 def _call_anthropic(system: str, user: str, *, max_tokens: int, model: str) -> str:
@@ -333,6 +410,7 @@ def generate_predictions(
     max_predictions: int = 6,
     evolution_prior: Optional[str] = None,
     max_tokens: int = 3200,
+    harness_dir: Optional[Path] = None,
 ) -> list[Prediction]:
     """Generate up to *max_predictions* new falsifiable predictions.
 
@@ -341,7 +419,9 @@ def generate_predictions(
     evolution.build_prior().to_prompt_context()), the model widens confidence when
     the current AI scenario is out-of-distribution vs historical transitions.
     """
-    system = PROMPT_PATH.read_text()
+    from services.harness.loader import load_forecast_system_prompt
+
+    system = load_forecast_system_prompt(harness_dir)
     today = date.today().isoformat()
     evidence = _format_signals(signals, max_summary_chars=240, empty_label="(no fresh signals)")
     prior_block = evolution_prior or "(no evolution prior supplied)"
@@ -429,16 +509,14 @@ def judge_prediction(
     *,
     model: Optional[str] = None,
     max_tokens: int = 1200,
+    harness_dir: Optional[Path] = None,
 ) -> tuple[bool | None, str]:
     """Decide whether a due prediction came true. Returns (outcome, rationale).
     outcome is True/False, or None when genuinely undecidable.
     """
-    system = (
-        "You are a strict, impartial forecasting judge. Decide whether the prediction "
-        "resolved TRUE or FALSE based on real-world facts as of today. If the evidence "
-        "is genuinely insufficient, answer AMBIGUOUS. Do not be charitable to the "
-        "forecaster. Cite the facts you relied on."
-    )
+    from services.harness.loader import load_judge_system_prompt
+
+    system = load_judge_system_prompt(harness_dir)
     evidence = _format_signals(signals, max_summary_chars=200, empty_label="(none)")
     user = f"""Prediction: {pred.statement}
 Made on: {pred.created_at.date()}  |  Resolution date: {pred.resolution_date}

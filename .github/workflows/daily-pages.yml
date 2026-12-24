@@ -58,24 +58,28 @@ jobs:
       - name: Run forecasting cycle
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           FORECASTER_CONFIG: config.ci.yaml
         run: |
-          if [ -n "$GROQ_API_KEY" ]; then
-            echo "Using Groq (free tier secret)"
+          if [ -n "$GROQ_API_KEY" ] || [ -n "$GEMINI_API_KEY" ]; then
+            echo "Using live LLM secret (Groq or Gemini)"
             python run.py once --config config.ci.yaml
           else
-            echo "No GROQ_API_KEY — using mock LLM stub"
+            echo "No GROQ_API_KEY/GEMINI_API_KEY — using mock LLM stub"
             python run.py once --config config.ci.yaml --mock
           fi
 
       # Persist accumulated REAL predictions back to the repo so the track
       # record survives cache eviction and is synced to the HF Space demo.
-      # Mock runs (no GROQ_API_KEY) are skipped — we never commit synthetic data.
+      # Mock runs (no LLM key) are skipped — we never commit synthetic data.
       - name: Accumulate real predictions into the repo
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -z "$GROQ_API_KEY" ]; then
+          if [ -z "$GROQ_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
             echo "Mock mode — not committing synthetic predictions."
             exit 0
           fi
@@ -94,11 +98,14 @@ jobs:
       - name: Job query calibration loop (Phase 9)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: |
-          if [ -z "$GROQ_API_KEY" ]; then
-            echo "No GROQ_API_KEY — alias/title auto-apply only; kb_profile_new uses LLM cache if present."
+          if [ -z "$GROQ_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "No LLM key — alias/title auto-apply only; kb_profile_new uses LLM cache if present."
           else
-            echo "Groq available — kb_profile_new may call LLM for high-traffic KB gaps (≥3 log hits)."
+            echo "Live LLM available — kb_profile_new may call LLM for high-traffic KB gaps (≥3 log hits)."
           fi
           python run.py query-agent run --config config.yaml
           git add data/jobs_kb.json config.yaml data/radar_search_log.jsonl pending/job_calibration/ 2>/dev/null || true
@@ -108,6 +115,24 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(query-agent): auto-apply search calibration"
+            git push origin HEAD:main
+          fi
+
+      - name: Weekly external ground-truth refresh & claim resolution (Sundays UTC)
+        env:
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: |
+          if [ "$(date -u +%u)" != "7" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "Not Sunday UTC — skipping weekly refresh."
+            exit 0
+          fi
+          python run.py query-agent claims resolve --config config.yaml || true
+          python run.py tightness --refresh || true
+          git add data/jolts_cache.json 2>/dev/null || true
+          if ! git diff --cached --quiet -- data/jolts_cache.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(data): weekly JOLTS tightness refresh"
             git push origin HEAD:main
           fi
 

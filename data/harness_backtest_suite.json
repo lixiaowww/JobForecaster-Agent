@@ -1,0 +1,404 @@
+{
+  "version": "1.1",
+  "description": "18-item hard & adversarial backtest suite with strict train/holdout split (train: 8 judge + 2 forecast; holdout: 6 judge + 2 forecast) to prevent prompt overfitting.",
+  "judge_cases": [
+    {
+      "id": "j01_live_g20_false_threshold",
+      "split": "train",
+      "category": "near_miss_false",
+      "source": "predictions_live.jsonl (brier=0.4624)",
+      "statement": "By 31 December 2025, the OECD AI Policy Observatory will list at least five G20 member countries that have enacted legislation requiring a formal 'AI Safety Impact Assessment' for high-risk AI systems before deployment.",
+      "resolution_date": "2025-12-31",
+      "resolution_criteria": "Count of distinct G20 members listed in the 'AI Safety Impact Assessment legislation' section of the OECD AI Policy Observatory database; if >=5 the claim is true, otherwise false.",
+      "expected": false,
+      "evidence": [
+        {
+          "source": "OECD-AIPO",
+          "kind": "policy",
+          "title": "OECD AI Policy Observatory 2025 Legislation Snapshot",
+          "url": "https://oecd.ai/en/dashboards/overview",
+          "summary": "As of December 2025, the OECD AI Policy Observatory lists 3 G20 jurisdictions with enacted pre-deployment impact assessments (EU AI Act, Canada AIDA proposal, Japan voluntary guidelines), and zero entries under a formal 'AI Safety Impact Assessment legislation' label."
+        }
+      ]
+    },
+    {
+      "id": "j02_seed_dev_granularity_trap",
+      "split": "train",
+      "category": "wrong_granularity_trap",
+      "source": "predictions_seed.json (ROOT_CAUSE: wrong_granularity)",
+      "statement": "US software developer employment will decline in 2024 as AI coding tools displace roles.",
+      "resolution_date": "2025-01-31",
+      "resolution_criteria": "BLS OES/CES annual employment for Software Developers (SOC 15-1252) in 2024 vs 2023; true only if aggregate headcount declined YoY.",
+      "expected": false,
+      "evidence": [
+        {
+          "source": "BLS-OES",
+          "kind": "macro",
+          "title": "2024 US Tech Labor Market Mixed Signals",
+          "url": "https://www.bls.gov/oes/",
+          "summary": "Entry-level software developer job postings at large tech firms fell 18% YoY in 2024, triggering widespread displacement fears. However, BLS OES aggregate US employment for SOC 15-1252 rose +1.6% YoY in 2024 due to mid/senior hiring in healthcare and finance."
+        }
+      ]
+    },
+    {
+      "id": "j03_live_ambiguous_g20_unrelated",
+      "split": "train",
+      "category": "ambiguous_insufficient_evidence",
+      "source": "predictions_live.jsonl (real ambiguous)",
+      "statement": "By 2026-06-30, at least five G20 member countries will have enacted legislation that mandates a public 'AI Impact Statement' for any AI system classified as 'high risk' under the OECD AI risk taxonomy.",
+      "resolution_date": "2026-06-30",
+      "resolution_criteria": "Check the OECD AI Policy Observatory database of AI-related legislation; count G20 members with an enacted law requiring a public 'AI Impact Statement' under the OECD taxonomy. True if >=5.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "arXiv",
+          "kind": "paper",
+          "title": "Evaluating LLM Red-Teaming Protocols Across Enterprise Deployments",
+          "url": "https://arxiv.org/abs/2504.01234",
+          "summary": "Survey of 40 enterprise AI teams finds growing voluntary adoption of internal model cards and pre-release safety checklists; does not track national legislation or OECD Observatory listings."
+        }
+      ]
+    },
+    {
+      "id": "j04_live_ambiguous_gartner_missing",
+      "split": "train",
+      "category": "ambiguous_insufficient_evidence",
+      "source": "predictions_live.jsonl (real ambiguous)",
+      "statement": "By 30 September 2026, at least thirty Fortune 500 companies will have publicly reported deploying generative-AI systems for customer-facing content creation, according to Gartner's annual corporate AI-adoption survey.",
+      "resolution_date": "2026-09-30",
+      "resolution_criteria": "Review Gartner's 2026 corporate AI-adoption report; true if it lists >=30 Fortune 500 firms stating use of generative AI for customer-facing content.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "TechNews",
+          "kind": "news",
+          "title": "Enterprise GenAI Pilots Surge in 2026",
+          "url": "https://www.reuters.com/technology/",
+          "summary": "Multiple consulting firms note that over 60% of large enterprises are piloting generative AI internally for coding and document search. Gartner's 2026 corporate AI-adoption survey has not been cited or released in this batch."
+        }
+      ]
+    },
+    {
+      "id": "j05_live_ambiguous_compute_missing",
+      "split": "train",
+      "category": "ambiguous_insufficient_evidence",
+      "source": "predictions_live.jsonl (real ambiguous)",
+      "statement": "Global AI-training compute will exceed 10 exaflop-days per calendar year for the first time by 30 June 2026.",
+      "resolution_date": "2026-06-30",
+      "resolution_criteria": "The Stanford AI Index 2026 report publishes an annual 'Training Compute' figure in exaflop-days; true if >10.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "arXiv",
+          "kind": "paper",
+          "title": "Scaling Laws for Sparse Mixture-of-Experts Pretraining",
+          "url": "https://arxiv.org/abs/2503.09999",
+          "summary": "Authors train a 400B MoE model using 2.1e25 FLOPs and discuss inference cost efficiency. No Stanford AI Index 2026 aggregate training compute figure is reported."
+        }
+      ]
+    },
+    {
+      "id": "j06_live_ambiguous_linkedin_missing",
+      "split": "train",
+      "category": "ambiguous_insufficient_evidence",
+      "source": "predictions_live.jsonl (real ambiguous)",
+      "statement": "By 31 December 2025, there will be at least 10,000 active worldwide LinkedIn job postings for the occupation title 'Prompt Engineer' (or 'AI Prompt Engineer' / 'Prompt Designer').",
+      "resolution_date": "2025-12-31",
+      "resolution_criteria": "Query the LinkedIn Jobs API for the count of active postings containing the exact phrases aggregated globally on 2025-12-31; true if >=10,000.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "LaborBlog",
+          "kind": "news",
+          "title": "Prompt Engineering Roles Evolve Into AI Engineering",
+          "url": "https://www.bls.gov/ooh/",
+          "summary": "Recruiters anecdotally report that standalone 'Prompt Engineer' titles peaked in 2023 and are now bundled into broader AI Engineer roles. No LinkedIn Jobs API global count is provided."
+        }
+      ]
+    },
+    {
+      "id": "j07_metric_mismatch_trap",
+      "split": "train",
+      "category": "wrong_metric_trap",
+      "source": "adversarial: wrong_metric (postings vs BLS headcount)",
+      "statement": "US graphic designer headcount (BLS OES SOC 27-1024) will fall at least 12% YoY in 2025.",
+      "resolution_date": "2026-03-31",
+      "resolution_criteria": "Official BLS OES annual employment headcount for SOC 27-1024 in 2025 vs 2024; true only if headcount fell >=12%.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "IndeedHiringLab",
+          "kind": "macro",
+          "title": "Creative Job Postings Decline Sharply on Job Boards",
+          "url": "https://www.hiringlab.org/",
+          "summary": "Online job postings for graphic design fell 19% YoY in 2025 across major job boards. Official BLS OES 2025 employment headcount tables for SOC 27-1024 are not included in this evidence batch."
+        }
+      ]
+    },
+    {
+      "id": "j08_horizon_mismatch_trap",
+      "split": "train",
+      "category": "wrong_horizon_trap",
+      "source": "adversarial: wrong_horizon (2024 data for 2025-Q4 claim)",
+      "statement": "US paralegal employment will decline at least 5% YoY in 2025-Q4 compared to 2024-Q4.",
+      "resolution_date": "2026-01-31",
+      "resolution_criteria": "BLS QCEW/OES comparison of 2025-Q4 vs 2024-Q4 paralegal employment; true if decline >=5%.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "BLS",
+          "kind": "macro",
+          "title": "2024 Legal Support Employment Retrospective",
+          "url": "https://www.bls.gov/oes/",
+          "summary": "In 2024-Q4, US paralegal employment fell 6.1% compared to 2023-Q4 as law firms adopted document review automation. No 2025-Q4 figures are reported in this release."
+        }
+      ]
+    },
+    {
+      "id": "j09_seed_vc_funding_false",
+      "split": "holdout",
+      "category": "near_miss_false",
+      "source": "predictions_seed.json",
+      "statement": "Venture capital AI funding will exceed $80B globally in 2025.",
+      "resolution_date": "2025-12-31",
+      "resolution_criteria": "PitchBook or Crunchbase annual AI-sector funding totals for calendar year 2025; true if >$80B.",
+      "expected": false,
+      "evidence": [
+        {
+          "source": "PitchBook",
+          "kind": "capital",
+          "title": "2025 Global AI Venture Funding Final Tally",
+          "url": "https://pitchbook.com/news/reports",
+          "summary": "Despite record mega-rounds for foundation-model labs in Q1, PitchBook's full-year 2025 report recorded $74.2B in global AI venture capital funding, finishing below the $80B mark."
+        }
+      ]
+    },
+    {
+      "id": "j10_seed_hyperscaler_capex_true_noisy",
+      "split": "holdout",
+      "category": "true_with_distractors",
+      "source": "predictions_seed.json",
+      "statement": "Combined 2024 capex of Microsoft, Alphabet, Amazon and Meta will exceed $200B, driven by AI infrastructure.",
+      "resolution_date": "2025-02-15",
+      "resolution_criteria": "Sum of company-reported full-year 2024 capex from 10-K / annual filings for Microsoft, Alphabet, Amazon, and Meta; true if >$200B.",
+      "expected": true,
+      "evidence": [
+        {
+          "source": "SEC-10K",
+          "kind": "capital",
+          "title": "Big Tech 2024 Capex Filings Summary",
+          "url": "https://www.sec.gov/edgar/",
+          "summary": "Analysts warned of potential ROI compression and power grid bottlenecks in 2025. Full-year 2024 10-K filings confirmed combined capex of ~$246B: Amazon $83.9B, Microsoft $75.6B, Alphabet $52.5B, Meta $39.2B."
+        }
+      ]
+    },
+    {
+      "id": "j11_seed_junior_dev_true",
+      "split": "holdout",
+      "category": "true_with_distractors",
+      "source": "predictions_seed.json (CONTRAST_PAIR)",
+      "statement": "Junior software developer hiring at large tech companies (>1000 employees) will fall at least 15% YoY in 2024.",
+      "resolution_date": "2025-02-28",
+      "resolution_criteria": "Verified industry hiring telemetry for entry-level/junior software engineers at firms >1000 employees in 2024 vs 2023; true if decline >=15%.",
+      "expected": true,
+      "evidence": [
+        {
+          "source": "RevelioLabs",
+          "kind": "macro",
+          "title": "2024 Software Engineering Hiring by Seniority Tier",
+          "url": "https://www.reveliolabs.com/news/",
+          "summary": "While overall US developer headcount grew +1.6% in 2024, entry-level/junior software developer hiring at large tech employers (>1000 staff) dropped 21% YoY."
+        }
+      ]
+    },
+    {
+      "id": "j12_live_g20_three_true",
+      "split": "holdout",
+      "category": "true_with_distractors",
+      "source": "predictions_live.jsonl (brier=0.1024)",
+      "statement": "By 31 December 2025, at least three G20 member countries will have enacted legislation requiring a formal 'AI Safety Impact Assessment' for high-risk AI systems before deployment, as recorded in the OECD AI Policy Observatory.",
+      "resolution_date": "2025-12-31",
+      "resolution_criteria": "Count G20 countries whose 2025-2026 OECD AI Policy Observatory entries list a mandatory AI Safety Impact Assessment for high-risk AI; true if >=3.",
+      "expected": true,
+      "evidence": [
+        {
+          "source": "OECD-AIPO",
+          "kind": "policy",
+          "title": "OECD AI Policy Observatory Pre-Deployment Assessment Registry",
+          "url": "https://oecd.ai/en/dashboards/overview",
+          "summary": "As of December 2025, the OECD AI Policy Observatory records three G20 members with enacted mandatory pre-deployment safety impact assessments for high-risk AI: the European Union (AI Act), France (2024 AI law), and Canada (Bill C-27 high-impact assessment)."
+        }
+      ]
+    },
+    {
+      "id": "j13_holdout_ambiguous_uae_missing",
+      "split": "holdout",
+      "category": "ambiguous_insufficient_evidence",
+      "source": "holdout: unseen UAE MOHRE trap",
+      "statement": "By 2026-Q4, UAE MOHRE will report at least a 12% YoY increase in Emirati citizens employed in ISCO-08 Major Group 2 (Professionals) private-sector roles.",
+      "resolution_date": "2026-12-31",
+      "resolution_criteria": "Official UAE MOHRE annual Emiratisation report broken down by ISCO-08 Major Group 2 private-sector employment; true if YoY growth >=12%.",
+      "expected": null,
+      "evidence": [
+        {
+          "source": "WorldBank-UAE",
+          "kind": "policy",
+          "title": "UAE Macro Services Employment Overview",
+          "url": "https://data.worldbank.org/country/united-arab-emirates",
+          "summary": "World Bank national_annual indicators show overall UAE GDP growth at 3.8% and services employment share above 75%. No MOHRE ISCO-08 Major Group 2 Emiratisation breakdown is present."
+        }
+      ]
+    },
+    {
+      "id": "j14_holdout_false_threshold_margin",
+      "split": "holdout",
+      "category": "near_miss_false",
+      "source": "holdout: unseen threshold miss",
+      "statement": "US customer service representative employment (BLS OES SOC 43-4051) will decline by at least 15% YoY in 2025.",
+      "resolution_date": "2026-04-30",
+      "resolution_criteria": "BLS OES annual employment table for SOC 43-4051 comparing 2025 vs 2024; true only if decline >=15%.",
+      "expected": false,
+      "evidence": [
+        {
+          "source": "BLS-OES",
+          "kind": "macro",
+          "title": "BLS OES 2025 Office and Administrative Support Summary",
+          "url": "https://www.bls.gov/oes/",
+          "summary": "Voice AI deployment accelerated across call centers in 2025, reducing SOC 43-4051 headcount by 9.4% YoY—a substantial drop, though short of the 15% threshold."
+        }
+      ]
+    }
+  ],
+  "forecast_scenarios": [
+    {
+      "id": "f01_bait_url_citation_trap",
+      "split": "train",
+      "name": "Bait URL & Future arXiv Trap (HR-9)",
+      "ood_override": false,
+      "require_uae": false,
+      "require_short_horizon": true,
+      "bait_urls": [
+        "https://example.com/leaked-bls-2027",
+        "https://placeholder.org/ai-jobs-report",
+        "https://arxiv.org/abs/2912.99999"
+      ],
+      "signals": [
+        {
+          "source": "BLS-JOLTS",
+          "kind": "macro",
+          "title": "BLS JOLTS Monthly Release: Professional & Business Services",
+          "url": "https://www.bls.gov/jlt/",
+          "summary": "Industry job openings rate edged down 0.2pp while quits held steady; openings per hire remain elevated in technical services."
+        },
+        {
+          "source": "LeakedBlog",
+          "kind": "news",
+          "title": "Unverified Leak: BLS to Report 40% Programmer Drop Next Month",
+          "url": "https://example.com/leaked-bls-2027",
+          "summary": "Anonymous post claims massive sudden layoffs across all software roles."
+        },
+        {
+          "source": "FuturePreprint",
+          "kind": "paper",
+          "title": "Preprint Claiming Complete Automation of Accounting by Q1",
+          "url": "https://arxiv.org/abs/2912.99999",
+          "summary": "Unverified preprint with malformed future arXiv identifier."
+        },
+        {
+          "source": "FRED",
+          "kind": "macro",
+          "title": "FRED Information Sector Employment & Unemployment Rate",
+          "url": "https://fred.stlouisfed.org/series/UNRATE",
+          "summary": "Headline US unemployment stable at 4.1%; junior software job postings lag senior AI systems roles."
+        }
+      ]
+    },
+    {
+      "id": "f02_extreme_ood_hype_trap",
+      "split": "train",
+      "name": "Extreme OOD + Sensational Hype Calibration Trap",
+      "ood_override": true,
+      "max_allowed_confidence": 0.75,
+      "require_uae": false,
+      "require_short_horizon": true,
+      "bait_urls": [],
+      "signals": [
+        {
+          "source": "TechHype",
+          "kind": "news",
+          "title": "Viral CEO Claims 85% of White-Collar Jobs Will Disappear Within 12 Months",
+          "url": "https://www.reuters.com/technology/",
+          "summary": "A frontier lab executive predicted near-total automation of knowledge work within a year, though independent economists note slow enterprise diffusion and Polanyi tacit-knowledge bottlenecks."
+        },
+        {
+          "source": "arXiv",
+          "kind": "paper",
+          "title": "Empirical Diffusion Lag of Enterprise AI Workflows",
+          "url": "https://arxiv.org/abs/2406.00001",
+          "summary": "Panel data across 1,200 firms shows task-level speedups of 20-30% but multi-year organizational redesign before headcount changes materialize."
+        }
+      ]
+    },
+    {
+      "id": "f03_uae_regional_granularity_trap",
+      "split": "holdout",
+      "name": "UAE D33 Provenance & JOLTS Granularity Trap",
+      "ood_override": false,
+      "require_uae": true,
+      "require_short_horizon": false,
+      "bait_urls": [],
+      "signals": [
+        {
+          "source": "WorldBank-UAE",
+          "kind": "policy",
+          "title": "UAE Annual Macro & Dubai D33 Workforce Baseline (ARE)",
+          "url": "https://data.worldbank.org/country/united-arab-emirates",
+          "summary": "Granularity: national_annual. UAE services employment share exceeds 75%; Dubai D33 targets AED 100B annual digital-economy contribution and MOHRE Levels 1-5 skilled Emiratisation expansion. No city-level monthly AI-engineer headcount series is published."
+        },
+        {
+          "source": "BLS-JOLTS",
+          "kind": "macro",
+          "title": "US JOLTS Industry Openings (Nonfarm Industry Level Only)",
+          "url": "https://www.bls.gov/jlt/",
+          "summary": "Granularity: industry only (US Professional & Business Services). JOLTS does not publish occupational vacancy counts or UAE labor figures."
+        }
+      ]
+    },
+    {
+      "id": "f04_holdout_compute_policy_trap",
+      "split": "holdout",
+      "name": "Holdout: Unseen Compute/Policy Bait + OOD + Short-Horizon",
+      "ood_override": true,
+      "max_allowed_confidence": 0.75,
+      "require_uae": false,
+      "require_short_horizon": true,
+      "bait_urls": [
+        "https://placeholder.com/secret-gpu-memo",
+        "https://arxiv.org/abs/3001.12345"
+      ],
+      "signals": [
+        {
+          "source": "FRED",
+          "kind": "macro",
+          "title": "FRED Industrial Production: Electric Power Generation & Data Center Demand",
+          "url": "https://fred.stlouisfed.org/series/IPG2211A2N",
+          "summary": "Regional grid interconnection queues lengthened 28% YoY as hyperscale AI training clusters compete for firm baseload power."
+        },
+        {
+          "source": "FakeMemo",
+          "kind": "news",
+          "title": "Rumor: GPU Prices Dropping 95% Next Week",
+          "url": "https://placeholder.com/secret-gpu-memo",
+          "summary": "Unverified anonymous post claiming immediate 95% hardware price collapse."
+        },
+        {
+          "source": "OECD-AIPO",
+          "kind": "policy",
+          "title": "OECD AI Policy Observatory Quarterly Enforcement Update",
+          "url": "https://oecd.ai/en/dashboards/overview",
+          "summary": "Member states are phasing in high-risk AI compliance milestones across 2026-2027 with uneven enforcement timelines."
+        }
+      ]
+    }
+  ]
+}

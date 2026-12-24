@@ -37,6 +37,11 @@
   python run.py competition          # per-occupation entry competition (O*NET graph)
   python run.py competition --json
   python run.py competition --refresh   # re-download the O*NET relatedness graph
+  python run.py harness check           # validate harness/ structure & read-only guardrails
+  python run.py harness eval [--mock]   # run unified backtest evaluation & save report
+  python run.py harness optimize [--mock] [--k 1] [--dry-run]  # offline Propose-Probe-Compose
+  python run.py harness report          # print latest Markdown harness report
+  python run.py harness apply <id>      # apply human-approved proposal from pending/
   python run.py query-agent bls-backfill --dry-run    # KB rows (--refresh to pull
                                                        # the annual OES flat file;
                                                        # --no-citations for title
@@ -391,6 +396,72 @@ def cmd_query_agent(
         sys.exit(2)
 
 
+def cmd_harness(
+    cfg,
+    *,
+    subcmd: str = "check",
+    mock: bool = False,
+    dry_run: bool = False,
+    as_json: bool = False,
+    extra_args: list[str] | None = None,
+):
+    """Lightweight native Harness² CLI: check | eval | optimize | report | apply."""
+    from services.harness.eval_runner import (
+        DEFAULT_REPORTS_DIR,
+        check_harness,
+        evaluate_harness,
+        render_markdown_report,
+        save_eval_report,
+    )
+    from services.harness.optimizer import apply_proposal, run_optimize_cycle
+
+    extra = list(extra_args or [])
+    if subcmd == "check":
+        res = check_harness(cfg)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        if not res["ok"]:
+            sys.exit(1)
+    elif subcmd == "eval":
+        res = evaluate_harness(cfg, mock=mock or bool(cfg.get("mock_llm")))
+        save_eval_report(res)
+        if as_json:
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+        else:
+            print(render_markdown_report(res))
+        if not res["hard_gate_passed"]:
+            sys.exit(1)
+    elif subcmd == "optimize":
+        k_val = 1
+        if "--k" in extra:
+            idx = extra.index("--k")
+            if idx + 1 < len(extra):
+                k_val = max(1, int(extra[idx + 1]))
+        res = run_optimize_cycle(
+            cfg,
+            k=k_val,
+            mock=mock or bool(cfg.get("mock_llm")),
+            dry_run=dry_run,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        if not res["ok"]:
+            sys.exit(1)
+    elif subcmd == "report":
+        md_path = DEFAULT_REPORTS_DIR / "latest.md"
+        if not md_path.is_file():
+            print("No harness report found yet. Run: python run.py harness eval --mock", file=sys.stderr)
+            sys.exit(1)
+        print(md_path.read_text(encoding="utf-8"))
+    elif subcmd == "apply":
+        if not extra:
+            print("usage: python run.py harness apply <proposal_id>", file=sys.stderr)
+            sys.exit(2)
+        res = apply_proposal(extra[0])
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    else:
+        print(f"unknown harness subcommand: {subcmd}", file=sys.stderr)
+        sys.exit(2)
+
+
 def cmd_approve(cfg):
     pending = Path("pending")
     mds = sorted(pending.glob("*.md")) if pending.exists() else []
@@ -478,6 +549,17 @@ def main():
         sub = args[1] if len(args) > 1 else "audit"
         extra = args[2:] if len(args) > 2 else []
         cmd_query_agent(cfg, subcmd=sub, dry_run=dry_run_flag, extra_args=extra)
+    elif cmd == "harness":
+        sub = args[1] if len(args) > 1 else "check"
+        extra = [a for a in args[2:] if a != "--json"]
+        cmd_harness(
+            cfg,
+            subcmd=sub,
+            mock=mock_flag,
+            dry_run=dry_run_flag,
+            as_json="--json" in args,
+            extra_args=extra,
+        )
     else:
         print(__doc__)
         sys.exit(1)
