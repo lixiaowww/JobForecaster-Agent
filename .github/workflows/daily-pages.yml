@@ -92,6 +92,17 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(forecast): accumulate daily real predictions"
+            if ! git pull --rebase --autostash origin main; then
+              git rebase --abort || true
+              git reset --hard origin/main
+              python run.py warmup --config config.ci.yaml
+              python run.py export --config config.ci.yaml --out data/predictions_live.jsonl
+              python run.py verify-export --config config.ci.yaml --out data/predictions_live.jsonl
+              git add data/predictions_live.jsonl
+              if ! git diff --cached --quiet -- data/predictions_live.jsonl; then
+                git commit -m "chore(forecast): accumulate daily real predictions"
+              fi
+            fi
             git push origin HEAD:main
           fi
 
@@ -115,6 +126,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(query-agent): auto-apply search calibration"
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
 
@@ -133,6 +145,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(data): weekly JOLTS tightness refresh"
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
 
