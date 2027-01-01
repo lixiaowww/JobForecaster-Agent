@@ -331,7 +331,7 @@ def _sanitize_sources(sources: object) -> list[str]:
         if m:
             yy, mm = int(m.group(1)), int(m.group(2))
             pub_year, pub_month = 2000 + yy, mm
-            if pub_year > today.year or (
+            if not 1 <= pub_month <= 12 or pub_year > today.year or (
                 pub_year == today.year and pub_month > today.month
             ):
                 print(f"  ! dropped hallucinated arXiv source: {s}")
