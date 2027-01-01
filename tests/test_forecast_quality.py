@@ -49,10 +49,20 @@ class TestSanitizeSources:
     def test_non_string_items_dropped(self):
         assert _sanitize_sources([None, 42, ["nested"]]) == []
 
-    def test_future_arxiv_id_dropped(self):
-        # 2699.12345 → year 2026 + 99 months in the future
+    def test_invalid_arxiv_month_dropped(self):
         bad = "https://arxiv.org/abs/2699.12345"
         assert _sanitize_sources([bad]) == []
+
+    def test_future_arxiv_id_dropped(self):
+        from datetime import date
+
+        today = date.today()
+        if today.month == 12:
+            future_year, future_month = today.year + 1, 1
+        else:
+            future_year, future_month = today.year, today.month + 1
+        arxiv_id = f"{future_year % 100:02d}{future_month:02d}.12345"
+        assert _sanitize_sources([f"https://arxiv.org/abs/{arxiv_id}"]) == []
 
     def test_past_arxiv_id_kept(self):
         # 2301.00001 → January 2023, clearly in the past
@@ -63,7 +73,7 @@ class TestSanitizeSources:
         sources = [
             "https://bls.gov/good",
             "https://example.com/bad",
-            "https://arxiv.org/abs/2699.99999",  # future arXiv
+            "https://arxiv.org/abs/2699.99999",  # invalid arXiv month
             "not-a-url",
             "https://arxiv.org/abs/2205.12345",  # past arXiv, May 2022
         ]
