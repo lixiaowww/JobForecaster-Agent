@@ -1,0 +1,117 @@
+name: Keep Streamlit App Awake
+
+on:
+  schedule:
+    # UTC 每天 5 次，5-6 小时不等间隔，避开整点；任意漏跑一次最大间隔 11h < 12h
+    - cron: '17 1,6,12,17,22 * * *'
+  workflow_dispatch: # 允许在 Actions 页面手动点击立即测试
+
+concurrency:
+  group: keep-streamlit-awake
+  cancel-in-progress: true
+
+jobs:
+  keep-awake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Visit and wake Streamlit app
+        env:
+          APP_URL: https://jobforecaster-agent.streamlit.app/
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'EOF'
+          import os
+          import random
+          import re
+          import sys
+          import time
+          from playwright.sync_api import sync_playwright
+
+          url = os.environ["APP_URL"]
+          event_name = os.environ.get("EVENT_NAME", "")
+
+          # 定时触发时随机延迟 15-120 秒；手动测试立即执行
+          if event_name == "schedule":
+              delay = random.randint(15, 120)
+              print(f"Scheduled run: sleeping {delay}s for jitter...")
+              time.sleep(delay)
+
+          def find_wake_button(page):
+              selectors = [
+                  lambda f: f.locator('[data-testid="wakeup-button-viewer"]'),
+                  lambda f: f.locator("button", has_text=re.compile(r"get this app back up", re.IGNORECASE)),
+              ]
+              for frame in page.frames:
+                  for get_loc in selectors:
+                      try:
+                          loc = get_loc(frame)
+                          if loc.count() > 0 and loc.first.is_visible():
+                              return loc.first
+                      except Exception:
+                          continue
+              return None
+
+          def is_app_loaded(page):
+              for frame in page.frames:
+                  try:
+                      loc = frame.locator('[data-testid="stAppViewContainer"], [data-testid="stApp"]')
+                      if loc.count() > 0 and loc.first.is_visible():
+                          return True
+                  except Exception:
+                      continue
+              return False
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              context = browser.new_context(viewport={"width": 1280, "height": 800})
+              page = context.new_page()
+
+              print(f"Opening {url} ...")
+              page.goto(url, wait_until="domcontentloaded", timeout=60000)
+
+              # 最多等待 30 秒，判断是“已醒”还是“休眠页”
+              woke_clicked = False
+              app_ready = False
+              for _ in range(15):
+                  if is_app_loaded(page):
+                      app_ready = True
+                      print("App is already awake and rendered.")
+                      break
+                  btn = find_wake_button(page)
+                  if btn is not None:
+                      print("Sleep screen detected. Clicking wake-up button...")
+                      btn.click()
+                      woke_clicked = True
+                      break
+                  time.sleep(2)
+
+              # 如果刚点了唤醒按钮，最多等 90 秒确认应用真正启动
+              if woke_clicked:
+                  for _ in range(30):
+                      if is_app_loaded(page):
+                          app_ready = True
+                          print("App woke up and rendered successfully.")
+                          break
+                      time.sleep(3)
+
+              if not app_ready:
+                  print(f"ERROR: App did not render properly. Current title: {page.title()}", file=sys.stderr)
+                  browser.close()
+                  sys.exit(1)
+
+              # 保持会话片刻，确保 WebSocket 活跃状态被记录
+              time.sleep(5)
+              browser.close()
+              print("Keep-awake check finished cleanly.")
+          EOF
